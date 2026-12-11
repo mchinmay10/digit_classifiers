@@ -382,14 +382,15 @@ class DenseLayer_v5:
         self,
         weights: list[list[float]],
         bias: list[float],
-        activation,
+        activation=identity,
+        der_activation=der_identity,
     ):
         self.weights = weights
         self.bias = [
             bias
         ]  # converting list to matrix for matrix operation compatibility
         self.activation = activation
-        # self.der_activation = der_function(activation)
+        self.der_activation = der_identity
 
         self.num_neurons = len(weights)
         self.num_inputs = len(weights[0])
@@ -426,10 +427,9 @@ class DenseLayer_v5:
         border_print_v1("Layer Output:")
         load_print(f"{self.a}")
 
-    """
     # to design the fundamental backprop matrix
-    def design_douts_by_dins() -> list[list[float]]:
-        pass
+    def design_douts_by_dins(self) -> list[list[float]]:
+        return [[0]]
 
     # to design backprop for a layer represented as matrices
     def layer_backprop(
@@ -440,10 +440,9 @@ class DenseLayer_v5:
         if len(dloss_das[0]) != self.num_neurons:
             return "Dimensionality Error! Check initialisation..."
         else:
-            douts_by_dins = design_douts_by_dins()
-            bprop_vals = mat_mul(dloss_das, mat_transpose(douts_by_dins))
+            # douts_by_dins = design_douts_by_dins()
+            # bprop_vals = mat_mul(dloss_das, mat_transpose(douts_by_dins))
             return bprop_vals
-    """
 
 
 def compare_with_numerical_gradient():
