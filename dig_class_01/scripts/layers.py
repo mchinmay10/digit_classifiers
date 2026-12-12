@@ -398,7 +398,7 @@ class DenseLayer_v5:
         self.fwd = 0
         self.bwd = 0
 
-    def layer_debug_fwd(self, x):
+    def layer_fwd_debug(self, x):
         border_print_v1("Dimensions of layer properties:")
         load_print(f"Shape of weights: {mat_shape(self.weights)}")
         load_print(f"Shape of bias: {mat_shape(self.bias)}")
@@ -407,7 +407,7 @@ class DenseLayer_v5:
     def layer_forward(
         self,
         x: list[float],
-    ) -> None | str:
+    ) -> list[float] | str:
         if len(x) == self.num_inputs:
             self.fwd = 1
             self.x = [
@@ -415,11 +415,12 @@ class DenseLayer_v5:
             ]  # TODO: to understand why inputs are stored as property of a layer?
             x_t = mat_transpose(self.x)
             self.z = mat_mul(self.weights, x_t)
-            self.bias = mat_transpose(self.bias)
-            self.activation_args = mat_add(self.z, self.bias)
+            bias_t = mat_transpose(self.bias)
+            self.activation_args = mat_add(self.z, bias_t)
             print(f"{self.activation_args}")
             # TODO: add matrix versions of activation functions (identity works without the activation version too)
             self.a = self.activation(self.activation_args)
+            return mat_transpose(self.a)
         else:
             return f"Invalid input {x}"
 
@@ -563,7 +564,7 @@ def dense_layer_v2_2_forward_test():
 
 def dense_layer_v5_forward_test():
     function_header(
-        " Executing test cases for the forward function of dense layer version 5 class..."
+        " Executing test cases for the forward function of dense layer version 5 class"
     )
     weights = [[1.0, 3.0, 5.0], [2.0, 4.0, 6.0]]
     bias = [10.0, 20.0]
@@ -571,11 +572,11 @@ def dense_layer_v5_forward_test():
     x = [2.0, 3.0, 4.0]
     l.layer_forward(x)
     l.layer_output()
-    l.layer_debug_fwd(x)
+    l.layer_fwd_debug(x)
 
 
 if __name__ == "__main__":
-    print(f"----Running test cases for the layers.py file----")
+    function_header("Running test cases for the layers.py file")
     # neuron_forward_test()
     # ten_neuron_fwd_test()
     # dense_layer_v1_forward_test()
@@ -583,5 +584,5 @@ if __name__ == "__main__":
     # neuron_v2_forward_test()
     # compare_with_numerical_gradient()
     # dense_layer_v2_2_forward_test()
-    layer_as_matrix()
+    # layer_as_matrix()
     dense_layer_v5_forward_test()
