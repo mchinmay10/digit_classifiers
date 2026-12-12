@@ -398,35 +398,37 @@ class DenseLayer_v5:
         self.fwd = 0
         self.bwd = 0
 
-    def layer_fwd_debug(self, x):
-        border_print_v1("Dimensions of layer properties:")
-        load_print(f"Shape of weights: {mat_shape(self.weights)}")
-        load_print(f"Shape of bias: {mat_shape(self.bias)}")
-        load_print(f"Shape of layer input: {mat_shape([x])}")
-
     def layer_forward(
         self,
-        x: list[float],
-    ) -> list[float] | str:
-        if len(x) == self.num_inputs:
+        x: list[list[float]],
+    ) -> list[list[float]] | str:
+        if len(x[0]) == self.num_inputs:
             self.fwd = 1
-            self.x = [
-                x
-            ]  # TODO: to understand why inputs are stored as property of a layer?
+            self.x = x
             x_t = mat_transpose(self.x)
             self.z = mat_mul(self.weights, x_t)
             bias_t = mat_transpose(self.bias)
             self.activation_args = mat_add(self.z, bias_t)
-            print(f"{self.activation_args}")
             # TODO: add matrix versions of activation functions (identity works without the activation version too)
             self.a = self.activation(self.activation_args)
             return mat_transpose(self.a)
         else:
             return f"Invalid input {x}"
 
-    def layer_output(self):
-        border_print_v1("Layer Output:")
-        load_print(f"{self.a}")
+    def layer_fwd_debug(self):
+        if self.fwd == 1:
+            border_print_v1("Dimensions of layer properties:")
+            load_print(f"Shape of weights: {mat_shape(self.weights)}")
+            load_print(f"Shape of bias: {mat_shape(self.bias)}")
+            load_print(f"Shape of layer input: {mat_shape(self.x)}")
+            load_print(f"Shape of activation args: {mat_shape(self.activation_args)}")
+            load_print(f"Shape of layer output: {mat_shape(mat_transpose(self.a))}")
+
+            border_print_v1("Layer Input and Output:")
+            load_print(f"Input: {self.x}")
+            load_print(f"Output: {mat_transpose(self.a)}")
+        else:
+            print("Please run forward pass first!")
 
     # to design the fundamental backprop matrix
     def design_douts_by_dins(self) -> list[list[float]]:
@@ -569,10 +571,9 @@ def dense_layer_v5_forward_test():
     weights = [[1.0, 3.0, 5.0], [2.0, 4.0, 6.0]]
     bias = [10.0, 20.0]
     l = DenseLayer_v5(weights, bias, identity)
-    x = [2.0, 3.0, 4.0]
-    l.layer_forward(x)
-    l.layer_output()
-    l.layer_fwd_debug(x)
+    x = [[2.0, 3.0, 4.0]]
+    a = l.layer_forward(x)
+    l.layer_fwd_debug()
 
 
 if __name__ == "__main__":
