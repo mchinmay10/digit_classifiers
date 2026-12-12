@@ -1,3 +1,63 @@
+"""
+Contains following Class methods:
+class Neuron:
+1. forward
+
+class Neuron_v2:
+1.forward
+2.backprop
+3.view_props
+
+class Neuron_v3:
+1. forward
+2. calc_loss
+3. back_prop
+
+class Neuron_v4:
+1. forward_calc
+2. backprop_calc
+
+class DenseLayer_v1:
+1. layer_forward
+
+class DenseLayer_v2:
+1. layer_forward
+2. layer_forward_debug
+
+class DenseLayer_v2_2:
+1. forward
+2. forward_out
+3. layer_output
+4. backprop
+
+class DenseLayer_v3:
+1. backprop
+2. backward_out
+3. back_layer_output
+
+class DenseLayer_v4:
+1. layer_forward
+2. layer_backprop
+
+class DenseLayer_v5:
+1. layer_debug_fwd
+2. layer_forward
+3. layer_output
+
+Contains the following functions
+1. compare_with_numerical_gradient
+2. layer_as_matrix
+
+Test cases:
+1. neuron_forward_test
+2. neuron_v2_forward_test
+3. ten_neuron_fwd_test
+4. dense_layer_v1_forward_test
+5. dense_layer_v2_forward_test
+6. dense_layer_v2_2_forward_test
+7. dense_layer_v5_forward_test
+"""
+
 import time
 import random
 from vector import dot
