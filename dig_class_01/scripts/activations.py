@@ -6,11 +6,13 @@ import numpy as np
 from visual import function_header
 
 
-# designing the identity function for forward and back prop iterations
+# Identity Activation Function
+# Identity function for a single input
 def identity_single(x: float) -> float:
     return x
 
 
+# Identity function for an array
 def identity_arr(nums: list[float]) -> list[float]:
     iden_arr = []
     for x in nums:
@@ -19,6 +21,7 @@ def identity_arr(nums: list[float]) -> list[float]:
     return iden_arr
 
 
+# Final combined Identity function
 def identity(input) -> list[float] | float:
     if type(input) != list:
         return identity_single(input)
@@ -26,11 +29,30 @@ def identity(input) -> list[float] | float:
         return identity_arr(input)
 
 
-def der_identity(input) -> float:
-    return 1.0
+# Derivative of Identity function
+def der_identity(input) -> float | list[float] | list[list[float]]:
+    # To check if input is an array
+    if type(input) == list:
+        # To check if input is a matrix
+        if type(input[0]) == list:
+            ret_val = []
+            for _ in range(len(input)):
+                temp = []
+                for _ in range(len(input[0])):
+                    temp.append(1.0)
+                ret_val.append(temp)
+            return ret_val
+        else:
+            ret_val = []
+            for _ in range(len(input)):
+                ret_val.append(1.0)
+            return ret_val
+    else:
+        return 1.0
 
 
-# implementing the step function for single input
+# Step Activation Function
+# Step function for a single input
 def step_single(x):
     if x > 0:
         return 1
@@ -38,7 +60,7 @@ def step_single(x):
         return 0
 
 
-# implementing step function for an array of nums as input
+# Step function for an array
 def step_arr(nums):
     step_array = []
     for x in nums:
@@ -47,7 +69,7 @@ def step_arr(nums):
     return step_array
 
 
-# the final step function with added flexibility
+# Final combined Step function
 def step(input):
     if type(input) != list:
         return step_single(input)
@@ -55,12 +77,16 @@ def step(input):
         return step_arr(input)
 
 
-# implementing the sigmoid function for single input
-def sigmoid_single(x):
+# TODO: Derivative of the step function
+
+
+# Sigmoid Identity Function
+# Sigmoid function for a single input
+def sigmoid_single(x: int | float):
     return 1 / (1 + math.exp(-x))
 
 
-# sigmoid function for an array of nums as input
+# Sigmoid function for an array
 def sigmoid_arr(nums):
     sig_array = []
     for x in nums:
@@ -69,12 +95,41 @@ def sigmoid_arr(nums):
     return sig_array
 
 
-# the final sigmoid function with added flexibility
+# Final combined Sigmoid function
 def sigmoid(input):
     if type(input) != list:
         return sigmoid_single(input)
     else:
         return sigmoid_arr(input)
+
+
+# Derivative of the sigmoid function
+def der_sigmoid(input) -> float | list[float] | list[list[float]]:
+    # To check whether input is an array
+    if type(input) == list:
+        # To check whether input is a matrix
+        if type(input[0]) == list:
+            ret_val = []
+            rows = len(input)
+            cols = len(input[0])
+            for i in range(rows):
+                temp = []
+                for j in range(cols):
+                    val = sigmoid_single(input[i][j]) * (
+                        1 - sigmoid_single(input[i][j])
+                    )
+                    temp.append(val)
+                ret_val.append(temp)
+            return ret_val
+        else:
+            ret_val = []
+            for i in range(len(input)):
+                val = sigmoid_single(input[i]) * (1 - sigmoid_single(input[i]))
+                ret_val.append(val)
+            return ret_val
+    else:
+        val = sigmoid_single(input) * (1 - sigmoid_single(input))
+        return val
 
 
 # generate a graph of sigmoid function over a range of inputs
@@ -139,9 +194,28 @@ def generate_sigmoid_plot_test():
     generate_sigmoid_plot([x for x in range(-10, 10)])
 
 
+def der_identity_test():
+    function_header("Executing test cases for the Derivative of Identity function")
+    print(f"der_identity(4.5) = {der_identity(4.5)}")
+    print(f"der_identity([3.8, 6.7, 0.0]) = {der_identity([3.8, 4.7, 0.0])}")
+    print(
+        f"der_identity([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]]) = {der_identity([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]])}"
+    )
+
+
+def der_sigmoid_test():
+    function_header("Executing test cases for the Derivative of Sigmoid function")
+    print(f"der_sigmoid(4.5) = {der_sigmoid(4.5)}")
+    print(f"der_sigmoid([3.8, 6.7, 0.0]) = {der_sigmoid([3.8, 4.7, 0.0])}")
+    print(
+        f"der_sigmoid([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]]) = {der_sigmoid([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]])}"
+    )
+
+
 if __name__ == "__main__":
-    print("----Running test cases for activations.py file----")
-    time.sleep(3)
+    function_header("Running test cases for the activations.py file")
     # step_test()
     # generate_sigmoid_plot_test()
-    identity_test()
+    # identity_test()
+    # der_identity_test()
+    der_sigmoid_test()
