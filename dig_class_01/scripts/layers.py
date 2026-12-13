@@ -434,6 +434,9 @@ class DenseLayer_v5:
     def design_douts_by_dins(self) -> list[list[float]]:
         return [[0]]
 
+    # to get from activated output to normal output
+    def hadamard_transfer(self): ...
+
     # to design backprop for a layer represented as matrices
     def layer_backprop(
         self,
