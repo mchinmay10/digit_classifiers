@@ -510,7 +510,8 @@ class DenseLayer_v5:
             for _ in range(1):
                 temp.append(1.0)
             dactivation_args_dz.append(temp)
-        return mat_mul(dactivation_args_dz, self.x)
+        dL_dz = hadamard_product(had_prod_t, dactivation_args_dz)
+        return mat_mul(dL_dz, self.x)
 
     # to design backprop for a layer represented as matrices
     def layer_backprop(
