@@ -502,8 +502,8 @@ class DenseLayer_v5:
         return hadamard_product(dL_da, dL_dactivation_args)
 
     # prepare the dL_dw matrix
-    def prep_dL_dw(self):
-        had_prod_t = mat_transpose(self.hadamard_transfer(self.dL_da))
+    def prep_dL_dw(self, had_prod):
+        had_prod_t = mat_transpose(had_prod)
         dactivation_args_dz = []
         for _ in range(self.num_neurons):
             temp = []
@@ -512,6 +512,15 @@ class DenseLayer_v5:
             dactivation_args_dz.append(temp)
         dL_dz = hadamard_product(had_prod_t, dactivation_args_dz)
         return mat_mul(dL_dz, self.x)
+
+    def prep_dL_db(self, had_prod):
+        dactivation_args_db = []
+        for _ in range(1):
+            temp = []
+            for _ in range(self.num_neurons):
+                temp.append(1.0)
+            dactivation_args_db.append(temp)
+        return hadamard_product(had_prod, dactivation_args_db)
 
     # to design backprop for a layer represented as matrices
     def layer_backprop(
