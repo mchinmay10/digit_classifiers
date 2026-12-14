@@ -62,7 +62,7 @@ Test cases:
 import time
 import random
 from vector import dot
-from matrix import mat_shape, mat_transpose, mat_mul, mat_add
+from matrix import mat_shape, mat_transpose, mat_mul, mat_add, hadamard_product
 from activations import identity_single, identity, sigmoid, der_identity
 from losses import squared_error
 from visual import function_header, load_print, border_print_v1
@@ -496,7 +496,14 @@ class DenseLayer_v5:
         return [[0]]
 
     # to get from activated output to normal output
-    def hadamard_transfer(self): ...
+    def hadamard_transfer(self, dL_da):
+        self.dL_da = dL_da
+        self.dL_dactivation_args = self.der_activation(self.activation_args)
+        return hadamard_product(dL_da, self.dL_dactivation_args)
+
+    # prepare the dL_dw matrix
+    def prep_dL_dw(self):
+        
 
     # to design backprop for a layer represented as matrices
     def layer_backprop(
