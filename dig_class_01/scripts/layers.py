@@ -497,7 +497,6 @@ class DenseLayer_v5:
 
     # to get from activated output to normal output
     def hadamard_transfer(self, dL_da):
-        self.dL_da = dL_da
         dL_dactivation_args = self.der_activation(self.activation_args)
         return hadamard_product(dL_da, dL_dactivation_args)
 
@@ -510,8 +509,8 @@ class DenseLayer_v5:
             for _ in range(1):
                 temp.append(1.0)
             dactivation_args_dz.append(temp)
-        dL_dz = hadamard_product(had_prod_t, dactivation_args_dz)
-        return mat_mul(dL_dz, self.x)
+        self.dL_dz = hadamard_product(had_prod_t, dactivation_args_dz)
+        return mat_mul(self.dL_dz, self.x)
 
     def prep_dL_db(self, had_prod):
         dactivation_args_db = []
@@ -523,17 +522,17 @@ class DenseLayer_v5:
         return hadamard_product(had_prod, dactivation_args_db)
 
     # to design backprop for a layer represented as matrices
-    def layer_backprop(
-        self,
-        dloss_das: list[list[float]] | str,
-    ) -> list[list[float]] | str:
-        bprop_vals: list[list[float]] = []
-        if len(dloss_das[0]) != self.num_neurons:
+    def layer_backprop(self, dL_da):
+        if len(dL_da[0]) != self.num_neurons:
             return "Dimensionality Error! Check initialisation..."
         else:
-            # douts_by_dins = design_douts_by_dins()
-            # bprop_vals = mat_mul(dloss_das, mat_transpose(douts_by_dins))
-            return bprop_vals
+            had_prod = self.hadamard_transfer(dL_da)
+            self.dL_dw = self.prep_dL_dw(had_prod)
+            self.dL_db = self.prep_dL_db(had_prod)
+            w_t = mat_transpose(self.weights)
+            back_prop_t = mat_mul(w_t, self.dL_dz)
+            back_prop = mat_transpose(back_prop_t)
+            return back_prop
 
 
 def compare_with_numerical_gradient():
