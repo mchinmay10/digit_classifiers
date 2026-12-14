@@ -62,7 +62,7 @@ Test cases:
 import time
 import random
 from vector import dot
-from matrix import mat_shape, mat_transpose, mat_mul, mat_add
+from matrix import mat_shape, mat_transpose, mat_mul, mat_add, hadamard_product
 from activations import identity_single, identity, sigmoid, der_identity
 from losses import squared_error
 from visual import function_header, load_print, border_print_v1
@@ -496,20 +496,43 @@ class DenseLayer_v5:
         return [[0]]
 
     # to get from activated output to normal output
-    def hadamard_transfer(self): ...
+    def hadamard_transfer(self, dL_da):
+        dL_dactivation_args = self.der_activation(self.activation_args)
+        return hadamard_product(dL_da, dL_dactivation_args)
+
+    # prepare the dL_dw matrix
+    def prep_dL_dw(self, had_prod):
+        had_prod_t = mat_transpose(had_prod)
+        dactivation_args_dz = []
+        for _ in range(self.num_neurons):
+            temp = []
+            for _ in range(1):
+                temp.append(1.0)
+            dactivation_args_dz.append(temp)
+        self.dL_dz = hadamard_product(had_prod_t, dactivation_args_dz)
+        return mat_mul(self.dL_dz, self.x)
+
+    def prep_dL_db(self, had_prod):
+        dactivation_args_db = []
+        for _ in range(1):
+            temp = []
+            for _ in range(self.num_neurons):
+                temp.append(1.0)
+            dactivation_args_db.append(temp)
+        return hadamard_product(had_prod, dactivation_args_db)
 
     # to design backprop for a layer represented as matrices
-    def layer_backprop(
-        self,
-        dloss_das: list[list[float]] | str,
-    ) -> list[list[float]] | str:
-        bprop_vals: list[list[float]] = []
-        if len(dloss_das[0]) != self.num_neurons:
+    def layer_backprop(self, dL_da):
+        if len(dL_da[0]) != self.num_neurons:
             return "Dimensionality Error! Check initialisation..."
         else:
-            # douts_by_dins = design_douts_by_dins()
-            # bprop_vals = mat_mul(dloss_das, mat_transpose(douts_by_dins))
-            return bprop_vals
+            had_prod = self.hadamard_transfer(dL_da)
+            self.dL_dw = self.prep_dL_dw(had_prod)
+            self.dL_db = self.prep_dL_db(had_prod)
+            w_t = mat_transpose(self.weights)
+            back_prop_t = mat_mul(w_t, self.dL_dz)
+            back_prop = mat_transpose(back_prop_t)
+            return back_prop
 
 
 def compare_with_numerical_gradient():
