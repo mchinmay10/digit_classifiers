@@ -1,5 +1,5 @@
 from visual import function_header, load_print, border_print_v1
-from layers import DenseLayer_v3, DenseLayer_v4
+from layers import DenseLayer_v3, DenseLayer_v4, DenseLayer_v5
 from losses import mean_squared_error
 
 
@@ -174,6 +174,53 @@ class Network_v2:
 
 
 # to design Network version 3 corresponding to Denselayer version 5 (layer represented as matrix)
+class Network_v3:
+
+    def __init__(
+        self,
+        num_layers: int,
+        weights: list[list[list[float]]],
+        biases: list[list[float]],
+    ):
+        self.num_layers = num_layers
+        self.weights = weights
+        self.biases = biases
+
+        self.layers: list[DenseLayer_v5] = []
+        for i in range(num_layers):
+            self.layers.append(DenseLayer_v5(weights[i], biases[i]))
+
+    def forward(self, x: list[list[float]]):
+        inter_x = x.copy()
+        for layer in self.layers:
+            layer_out = layer.layer_forward(inter_x)
+        self.net_out = inter_x
+        return self.net_out
+
+    def loss_calc(
+        self,
+        target: list[float],
+    ):
+        self.loss = mean_squared_error(
+            target,
+            self.net_out[0],
+        )
+
+    def dL_dnet_out_calc(
+        self,
+        target: list[float],
+    ):
+        self.dL_dnet_outs: list[float] = []
+        output_len = len(self.net_out[0])
+        for i in range(output_len):
+            # This depends on the error function used (derivative of the loss function)
+            diff = self.net_out[0][i] - target[i]
+            self.dL_dnet_outs.append(2 * diff / output_len)
+
+    def backprop(
+        self,
+        target: list[float],
+    ): ...
 
 
 def compare_analytical_numerical_grads():
