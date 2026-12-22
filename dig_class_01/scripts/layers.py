@@ -494,7 +494,8 @@ class DenseLayer_v5:
     # to get from activated output to normal output
     def hadamard_transfer(self, dL_da):
         dL_dactivation_args = self.der_activation(self.activation_args)
-        return hadamard_product(dL_da, dL_dactivation_args)
+        dL_dactivation_args_t = mat_transpose(dL_dactivation_args)
+        return hadamard_product(dL_da, dL_dactivation_args_t)
 
     # prepare the dL_dw matrix
     def prep_dL_dw(self, had_prod):
