@@ -101,7 +101,7 @@ def mat_add(A, B) -> list[list[float]]:
 
 
 # implementing the Hadamard / Schur product (element wise multiplication of matrix elements):
-def hadamard_product(A, B) -> list[list] | str:
+def hadamard_product(A, B) -> list[list]:
     prod_mat = []
     temp_row = []
     if mat_shape(A) == mat_shape(B):
@@ -113,7 +113,8 @@ def hadamard_product(A, B) -> list[list] | str:
             temp_row = []
         return prod_mat
     else:
-        return "Matrices' dimension does not match condition for Hadamard Product"
+        # return "Matrices' dimension does not match condition for Hadamard Product"
+        return [[]]
 
 
 # calculate dim of matrix to be multiplied with input layer
