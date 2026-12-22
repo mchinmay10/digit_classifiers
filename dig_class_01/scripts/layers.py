@@ -462,7 +462,7 @@ class DenseLayer_v5:
     def layer_forward(
         self,
         x: list[list[float]],
-    ) -> list[list[float]] | str:
+    ) -> list[list[float]]:
         if len(x[0]) == self.num_inputs:
             self.fwd = 1
             self.x = x
@@ -474,7 +474,7 @@ class DenseLayer_v5:
             self.a = self.activation(self.activation_args)
             return mat_transpose(self.a)
         else:
-            return f"Invalid input {x}"
+            return [[]]
 
     def layer_fwd_debug(self):
         if self.fwd == 1:
@@ -489,16 +489,13 @@ class DenseLayer_v5:
             load_print(f"Input: {self.x}")
             load_print(f"Output: {mat_transpose(self.a)}")
         else:
-            print("Please run forward pass first!")
-
-    # to design the fundamental backprop matrix
-    def design_douts_by_dins(self) -> list[list[float]]:
-        return [[0]]
+            load_print("Please run forward pass first!")
 
     # to get from activated output to normal output
     def hadamard_transfer(self, dL_da):
         dL_dactivation_args = self.der_activation(self.activation_args)
-        return hadamard_product(dL_da, dL_dactivation_args)
+        dL_dactivation_args_t = mat_transpose(dL_dactivation_args)
+        return hadamard_product(dL_da, dL_dactivation_args_t)
 
     # prepare the dL_dw matrix
     def prep_dL_dw(self, had_prod):
@@ -512,6 +509,7 @@ class DenseLayer_v5:
         self.dL_dz = hadamard_product(had_prod_t, dactivation_args_dz)
         return mat_mul(self.dL_dz, self.x)
 
+    # to prepare the dL_db matrix
     def prep_dL_db(self, had_prod):
         dactivation_args_db = []
         for _ in range(1):
@@ -521,18 +519,43 @@ class DenseLayer_v5:
             dactivation_args_db.append(temp)
         return hadamard_product(had_prod, dactivation_args_db)
 
-    # to design backprop for a layer represented as matrices
+    # to design backprop for a layer represented as matrix
     def layer_backprop(self, dL_da):
         if len(dL_da[0]) != self.num_neurons:
             return "Dimensionality Error! Check initialisation..."
         else:
-            had_prod = self.hadamard_transfer(dL_da)
-            self.dL_dw = self.prep_dL_dw(had_prod)
-            self.dL_db = self.prep_dL_db(had_prod)
-            w_t = mat_transpose(self.weights)
-            back_prop_t = mat_mul(w_t, self.dL_dz)
-            back_prop = mat_transpose(back_prop_t)
-            return back_prop
+            if self.fwd == 0:
+                return f"Please perform forward pass first!"
+            else:
+                self.bwd = 1
+                had_prod = self.hadamard_transfer(dL_da)
+                self.dL_dw = self.prep_dL_dw(had_prod)
+                self.dL_db = self.prep_dL_db(had_prod)
+                w_t = mat_transpose(self.weights)
+                back_prop_t = mat_mul(w_t, self.dL_dz)
+                self.dL_dx = mat_transpose(back_prop_t)
+                return self.dL_dx
+
+    def layer_bwd_debug(self):
+        if self.fwd == 1:
+            if self.bwd == 1:
+                border_print_v1("Dimensions of backprop value properties")
+                load_print(f"Shape of dL_dw: {mat_shape(self.dL_dw)}")
+                load_print(f"Shape of dL_db: {mat_shape(self.dL_db)}")
+                load_print(
+                    f"Shape of dL_dx (actual backprop value): {mat_shape(self.dL_dx)}"
+                )
+                load_print(f"Shape of dL_dz: {mat_shape(self.dL_dz)}")
+
+                border_print_v1("Analytical Gradient values")
+                load_print(f"dL_dw: {self.dL_dw}")
+                load_print(f"dL_db: {self.dL_db}")
+            else:
+                load_print("Please run backward pass first!")
+        else:
+            load_print(
+                "Please run forward pass and then backward pass to generate values to debug"
+            )
 
 
 def compare_with_numerical_gradient():
