@@ -33,6 +33,18 @@ def mat_transpose(matrix):
     return matrix_t
 
 
+# scalar multiplication of a matrix from scratch:
+def scalar_mul(A, b):
+    res = []
+    row, col = mat_shape(A)
+    for i in range(row):
+        temp = []
+        for j in range(col):
+            temp.append(A[i][j] * b)
+        res.append(temp)
+    return res
+
+
 # check if the matrix multiplication is valid or not:
 def isValidMatrixMul(A, B):
     _, col_A = mat_shape(A)
@@ -72,7 +84,7 @@ def mat_mul(A, B) -> list[list] | str:
 
 
 # Implementing addition
-def mat_add(A, B):
+def mat_add(A, B) -> list[list[float]]:
     sum_mat = []
     temp_row = []
     if isValidMatrixAdd(A, B):
@@ -84,7 +96,8 @@ def mat_add(A, B):
             temp_row = []
         return sum_mat
     else:
-        return "Matrices' dimensions does not match conditions for summation!"
+        # return "Matrices' dimensions does not match conditions for summation!"
+        return [[]]
 
 
 # implementing the Hadamard / Schur product (element wise multiplication of matrix elements):
