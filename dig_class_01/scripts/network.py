@@ -129,7 +129,9 @@ class Network_v2:
             intermediate_ders = layer_out_rev
 
     def show_grads_loss_wrt_w_and_b(self):
-        function_header("Gradient of Loss w.r.t. weight for each neuron (Analytical): ")
+        function_header(
+            "Gradient of Loss w.r.t. weight and bias for each neuron (Analytical): "
+        )
         for i in range(self.num_layers):
             neurons_i_layer = self.layers[i].neurons
             border_print_v1(f"Layer {i + 1}:")
@@ -213,12 +215,14 @@ class Network_v3:
         self,
         target: list[float],
     ):
-        self.dL_dnet_outs: list[float] = []
+        self.dL_dnet_outs: list[list[float]] = []
         output_len = len(self.net_out[0])
+        temp: list[float] = []
         for i in range(output_len):
             # This depends on the error function used (derivative of the loss function)
             diff = self.net_out[0][i] - target[i]
-            self.dL_dnet_outs.append(2 * diff / output_len)
+            temp.append(2 * diff / output_len)
+        self.dL_dnet_outs.append(temp)
 
     def backprop(
         self,
@@ -240,6 +244,15 @@ class Network_v3:
         for layer in self.layers:
             layer.weights = mat_add(layer.weights, scalar_mul(layer.dL_dw, -alpha))
             layer.bias = mat_add(layer.bias, scalar_mul(layer.dL_db, -alpha))
+
+    def show_dL_dw_and_dL_db(self):
+        function_header(
+            "Gradient of Loss w.r.t. weight and bias for each neuron (Analytical):"
+        )
+        for i in range(self.num_layers):
+            border_print_v1(f"Layer {i + 1}:")
+            load_print(f"dL_dw: {self.layers[i].dL_dw}")
+            load_print(f"dL_db: {self.layers[i].dL_db}")
 
 
 def compare_analytical_numerical_grads():
@@ -267,6 +280,22 @@ def compare_analytical_numerical_grads():
     network.calc_gradients_numerically(n_input, epsilon, target)
 
 
+def show_analytical_grads_for_network_v3():
+    num_layers = 2
+    weights = [[[1.0, 1.0], [1.0, 1.0]], [[1.0, 1.0]]]
+    biases = [[0.5, 0.5], [0.2]]
+    network = Network_v3(num_layers, weights, biases)
+    x = [[1.0, 1.0]]
+    target = [0.5, 0.5]
+    load_print("Forward pass started...")
+    network.forward(x)
+    load_print("Forward pass finished. Proceeding with backprop...")
+    network.backprop(target)
+    load_print("Backprop finished.")
+    border_print_v1("Analytical Gradients:")
+    network.show_dL_dw_and_dL_db()
+
+
 # Test cases
 def network_v1_forward_test():
     function_header("Executing test cases for network v1 forward pass")
@@ -280,3 +309,4 @@ def network_v1_forward_test():
 if __name__ == "__main__":
     # network_v1_forward_test()
     compare_analytical_numerical_grads()
+    show_analytical_grads_for_network_v3()
