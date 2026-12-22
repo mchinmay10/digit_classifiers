@@ -1,6 +1,7 @@
 from visual import function_header, load_print, border_print_v1
 from layers import DenseLayer_v3, DenseLayer_v4, DenseLayer_v5
 from losses import mean_squared_error
+from matrix import scalar_mul, mat_add
 
 
 # First iteration of Network class representing a simple neural network
@@ -234,6 +235,11 @@ class Network_v3:
                 # Layers other than the output layer
                 layer_out_rev = self.layers[i].layer_backprop(inter_derivs)
                 inter_derivs = layer_out_rev
+
+    def gradient_descent_step(self, alpha):
+        for layer in self.layers:
+            layer.weights = mat_add(layer.weights, scalar_mul(layer.dL_dw, -alpha))
+            layer.bias = mat_add(layer.bias, scalar_mul(layer.dL_db, -alpha))
 
 
 def compare_analytical_numerical_grads():
