@@ -194,6 +194,8 @@ class Network_v3:
         inter_x = x.copy()
         for layer in self.layers:
             layer_out = layer.layer_forward(inter_x)
+            inter_x = layer_out
+
         self.net_out = inter_x
         return self.net_out
 
@@ -220,7 +222,18 @@ class Network_v3:
     def backprop(
         self,
         target: list[float],
-    ): ...
+    ):
+        self.loss_calc(target)
+        self.dL_dnet_out_calc(target)
+        inter_derivs = []
+        for i in range(self.num_layers - 1, -1, -1):
+            # Output layer
+            if i == self.num_layers - 1:
+                inter_derivs = self.layers[i].layer_backprop(self.dL_dnet_outs)
+            else:
+                # Layers other than the output layer
+                layer_out_rev = self.layers[i].layer_backprop(inter_derivs)
+                inter_derivs = layer_out_rev
 
 
 def compare_analytical_numerical_grads():

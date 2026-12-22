@@ -462,7 +462,7 @@ class DenseLayer_v5:
     def layer_forward(
         self,
         x: list[list[float]],
-    ) -> list[list[float]] | str:
+    ) -> list[list[float]]:
         if len(x[0]) == self.num_inputs:
             self.fwd = 1
             self.x = x
@@ -474,7 +474,7 @@ class DenseLayer_v5:
             self.a = self.activation(self.activation_args)
             return mat_transpose(self.a)
         else:
-            return f"Invalid input {x}"
+            return [[]]
 
     def layer_fwd_debug(self):
         if self.fwd == 1:
