@@ -10,7 +10,7 @@ from data_helper import (
     is_valid_label_dataset,
     is_valid_encoding_dataset,
 )
-from visual import function_header, border_print_v1
+from visual import load_print, function_header, border_print_v1
 
 
 def preprocess_dataset(dataset: Path):
@@ -18,20 +18,24 @@ def preprocess_dataset(dataset: Path):
 
     train, val, test = pd.read_pickle(dataset)
 
+    load_print("Splitting the dataset into train, val, test sets...")
     # Split train, val, test
     x_train, y_train = train
     x_val, y_val = val
     x_test, y_test = test
 
+    load_print("Normalizing the img vectors in train, val and test sets...")
     # Normalize images in train, val, test
     norm_x_train = normalize_dataset(x_train)
     norm_x_val = normalize_dataset(x_val)
     norm_x_test = normalize_dataset(x_test)
 
+    load_print("One Hot encoding the labels in the train and val tests...")
     # One hot encode the labels in train, val
     one_hot_y_train = one_hot_encode_dataset(y_train)
     one_hot_y_val = one_hot_encode_dataset(y_val)
 
+    load_print("Repacking all the ready splits into one dataset")
     # Pack all the ready datasets
     train = (norm_x_train, one_hot_y_train)
     val = (norm_x_val, one_hot_y_val)
