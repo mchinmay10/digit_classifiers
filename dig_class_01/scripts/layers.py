@@ -451,7 +451,7 @@ class DenseLayer_v5:
             bias
         ]  # converting list to matrix for matrix operation compatibility
         self.activation = activation
-        self.der_activation = der_identity
+        self.der_activation = der_activation
 
         self.num_neurons = len(weights)
         self.num_inputs = len(weights[0])

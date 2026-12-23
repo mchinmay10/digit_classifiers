@@ -1,17 +1,19 @@
 """
 Contains the following functions:
 1. data_label_split
-2. get_label_frequencies
-3. get_dataset_pixel_info
-4. get_digit_pixel_info
-5. inspect_dataset
-6. avg_num_of_nonzero_pixel_per_dig
+2. get_dataset_type
+3. get_label_frequencies
+4. get_dataset_pixel_info
+5. get_digit_pixel_info
+6. inspect_dataset
+7. avg_num_of_nonzero_pixel_per_dig
 """
 
 import inspect
 import executing
 import pandas as pd
 import numpy as np
+import matplotlib.pyplot as plt
 
 from data_helper import count_nonzero
 
@@ -22,6 +24,37 @@ def data_label_split(split):
     x_split, y_split = split
 
     return x_split, y_split
+
+
+def get_dataset_type(split):
+    frame = inspect.currentframe().f_back
+    source_node = executing.Source.executing(frame).node
+    argument_name = source_node.args[0].id
+    x_split, y_split = data_label_split(split)
+    print(f"Type of dataset {argument_name}: {type(split)}")
+    print(f"Type of dataset {argument_name} (x_split): {type(x_split)}")
+    print(f"Type of dataset {argument_name} (y_split): {type(y_split)}")
+
+
+def display_data_split(split):
+    frame = inspect.currentframe().f_back
+    source_node = executing.Source.executing(frame).node
+    argument_name = source_node.args[0].id
+    x_split, y_split = data_label_split(split)
+    print(f"Name of the dataset: {argument_name}")
+    print(f"x_split (1-6): {x_split[:6]}")
+    print(f"y_split (1-6): {y_split[:6]}")
+    fig, axes = plt.subplots(2, 3, figsize=(8, 6))
+    for i, ax in enumerate(axes.flat):
+        image = x_split[i].reshape(28, 28)
+        label = y_split[i]
+
+        ax.imshow(image, cmap="gray")
+        ax.set_title(f"Label: {label}")
+        ax.axis("off")
+
+    plt.tight_layout()
+    plt.show()
 
 
 def get_label_frequencies(y_split):
@@ -97,10 +130,12 @@ def avg_num_of_nonzero_pixel_per_dig(split):
         print(f"{key} : {value}")
 
 
-# inspect_dataset(train)
-# inspect_dataset(valid)
-# inspect_dataset(test)
 if __name__ == "__main__":
-    avg_num_of_nonzero_pixel_per_dig(train)
-    avg_num_of_nonzero_pixel_per_dig(valid)
-    avg_num_of_nonzero_pixel_per_dig(test)
+    # get_dataset_type(train)
+    display_data_split(train)
+    # inspect_dataset(train)
+    # inspect_dataset(valid)
+    # inspect_dataset(test)
+    # avg_num_of_nonzero_pixel_per_dig(train)
+    # avg_num_of_nonzero_pixel_per_dig(valid)
+    # avg_num_of_nonzero_pixel_per_dig(test)
