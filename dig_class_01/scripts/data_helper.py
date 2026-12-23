@@ -25,7 +25,9 @@ def flatten(image: list[list]):
     return flattened_img
 
 
-def is_valid_flattening(flat_img): ...
+# function to validate the flattening function
+def is_valid_flattening(flat_img):
+    return True if len(flat_img) == 784 else False
 
 
 # length of a vector from scratch
@@ -68,7 +70,24 @@ def normalize_dataset(images):
     return norm_images
 
 
-def is_valid_norm(norm_images): ...
+# function to validate normalization of a single image
+def is_valid_norm(norm_image):
+    for px in norm_image:
+        if 0 <= px <= 1:
+            pass
+        else:
+            return False
+    return True
+
+
+# function to validate normalization of multiple images
+def is_valid_norm_dataset(norm_images):
+    for img in norm_images:
+        if is_valid_norm(img):
+            pass
+        else:
+            return False
+    return True
 
 
 # function to determine valid label
@@ -79,6 +98,7 @@ def is_valid_label(label):
         return False
 
 
+# function to determine valid labels throughout the dataset
 def is_valid_label_dataset(labels):
     for label in labels:
         if is_valid_label(label):
@@ -111,9 +131,15 @@ def one_hot_encode_dataset(labels):
     return one_hot_labels
 
 
-def is_valid_encoding(one_hot_labels): ...
+# function to validate one_hot_encoding of a single label
+def is_valid_encoding(one_hot_label):
+    if len(one_hot_label) != 10 or count_nonzero(one_hot_label) != 1:
+        return False
+    else:
+        return True
 
 
+# one hot decode function for a single label
 def one_hot_decode(label):
     dig = -1
     count = 0
