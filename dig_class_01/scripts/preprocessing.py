@@ -45,35 +45,31 @@ def preprocess_dataset(dataset: Path):
         pickle.dump(preprocessed_dataset, f)
 
 
-def validate_preprocessed_split(split):
-    frame = inspect.currentframe().f_back
-    source_node = executing.Source.executing(frame).node
-    argument_name = source_node.args[0].id
-
+def validate_preprocessed_split(split, split_name):
     x_split, y_split = split
 
-    border_print_v1(f"{argument_name} validation")
+    border_print_v1(f"{split_name} validation")
 
     if is_valid_flattening_dataset(x_split):
-        print(f"Flattening validation done for {argument_name}")
+        print(f"Flattening validation done for {split_name}")
     else:
-        print(f"Flattening validation failed for {argument_name}")
+        print(f"Flattening validation failed for {split_name}")
 
     if is_valid_norm_dataset(x_split):
-        print(f"Normalization validation done for {argument_name}")
+        print(f"Normalization validation done for {split_name}")
     else:
-        print(f"Normalization validation failed for {argument_name}")
+        print(f"Normalization validation failed for {split_name}")
 
-    if argument_name == "test":
+    if split_name == "test":
         if is_valid_label_dataset(y_split):
-            print(f"Label validation done for {argument_name}")
+            print(f"Label validation done for {split_name}")
         else:
-            print(f"Label validation failed for {argument_name}")
+            print(f"Label validation failed for {split_name}")
     else:
         if is_valid_encoding_dataset(y_split):
-            print(f"One hot encoding validation done for {argument_name}")
+            print(f"One hot encoding validation done for {split_name}")
         else:
-            print(f"One hot encoding validation failed for {argument_name}")
+            print(f"One hot encoding validation failed for {split_name}")
 
     # if is_valid_encoding_dataset(y_split)
 
@@ -84,9 +80,9 @@ def validate_preprocessed_dataset(dataset: Path):
     train, val, test = pd.read_pickle(dataset)
 
     # Validating train, val, test datasets
-    validate_preprocessed_split(train)
-    validate_preprocessed_split(val)
-    validate_preprocessed_split(test)
+    validate_preprocessed_split(train, "train")
+    validate_preprocessed_split(val, "val")
+    validate_preprocessed_split(test, "test")
 
 
 if __name__ == "__main__":
