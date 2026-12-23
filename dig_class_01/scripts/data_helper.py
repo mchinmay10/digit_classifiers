@@ -97,6 +97,23 @@ def one_hot_encode_dataset(labels):
     return one_hot_labels
 
 
+def one_hot_decode(label):
+    dig = -1
+    count = 0
+    if len(label) != 10:
+        return f"{label} is not valid!"
+
+    for i in range(10):
+        if label[i] == 1:
+            dig = i
+            count += 1
+
+    if dig == -1 or count > 1:
+        return f"{label} is not valid!"
+    else:
+        return dig
+
+
 # test cases
 def flatten_test():
     print("Executing test cases for flatten function...")
@@ -142,10 +159,33 @@ def one_hot_encode_test():
     print(f"one_hot_encode(9) = {one_hot_encode(9)}")
 
 
+def one_hot_decode_test():
+    function_header("Executing test cases for one hot decode function")
+    print(
+        f"one_hot_decode([0, 0, 0, 1, 0, 0, 0, 0, 0, 0]) = {one_hot_decode([0, 0, 0, 1, 0, 0, 0, 0, 0, 0])}"
+    )
+    print(
+        f"one_hot_decode([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]) = {one_hot_decode([1, 0, 0, 0, 0, 0, 0, 0, 0, 0])}"
+    )
+    print(
+        f"one_hot_decode([0, 0, 0, 0, 0, 0, 0, 0, 0, 1]) = {one_hot_decode([0, 0, 0, 0, 0, 0, 0, 0, 0, 1])}"
+    )
+    print(
+        f"one_hot_decode([0, 0, 1, 0, 0, 0, 0, 0, 0, 1]) = {one_hot_decode([0, 0, 1, 0, 0, 0, 0, 0, 0, 1])}"
+    )
+    print(
+        f"one_hot_decode([0, 0, 1, 0, 0, 0, 0, 0]) = {one_hot_decode([0, 0, 1, 0, 0, 0, 0, 0])}"
+    )
+    print(
+        f"one_hot_decode([0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]) = {one_hot_decode([0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0])}"
+    )
+
+
 if __name__ == "__main__":
     # flatten_test()
     # vector_length_test()
     # count_nonzero_test()
     # normalize_test()
     # valid_label_test()
-    one_hot_encode_test()
+    # one_hot_encode_test()
+    one_hot_decode_test()
