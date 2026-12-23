@@ -1,11 +1,12 @@
 """
 Contains the following functions:
 1. data_label_split
-2. get_label_frequencies
-3. get_dataset_pixel_info
-4. get_digit_pixel_info
-5. inspect_dataset
-6. avg_num_of_nonzero_pixel_per_dig
+2. get_dataset_type
+3. get_label_frequencies
+4. get_dataset_pixel_info
+5. get_digit_pixel_info
+6. inspect_dataset
+7. avg_num_of_nonzero_pixel_per_dig
 """
 
 import inspect
@@ -130,7 +131,7 @@ def avg_num_of_nonzero_pixel_per_dig(split):
 
 
 if __name__ == "__main__":
-    get_dataset_type(train)
+    # get_dataset_type(train)
     display_data_split(train)
     # inspect_dataset(train)
     # inspect_dataset(valid)
