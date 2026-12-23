@@ -19,3 +19,11 @@ def preprocess_dataset(dataset: str):
     # One hot encode the labels in train, val
     one_hot_y_train = one_hot_encode_dataset(y_train)
     one_hot_y_val = one_hot_encode_dataset(y_val)
+
+    # Pack all the ready datasets
+    train = norm_x_train, one_hot_y_train
+    val = norm_x_val, one_hot_y_val
+    test = norm_x_test, y_test
+
+
+def validate_preprocessed_dataset(dataset: str): ...
