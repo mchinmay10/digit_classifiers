@@ -6,6 +6,7 @@ Contains the following functions
 4. mean_absolute_error
 5. squared_error
 6. mean_squared_error
+7. cross_entropy_loss
 """
 
 import time
@@ -55,6 +56,10 @@ def mean_squared_error(targets, predictions):
         squared_error_arr.append(squared_error(target, prediction))
 
     return mean_val_v1(squared_error_arr)
+
+
+# implementing the cross entropy loss function from scratch (for multiple values)
+def cross_entropy_loss(tagets, predictions): ...
 
 
 # Test cases
