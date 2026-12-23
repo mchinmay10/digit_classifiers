@@ -30,6 +30,15 @@ def is_valid_flattening(flat_img):
     return True if len(flat_img) == 784 else False
 
 
+def is_valid_flattening_dataset(flat_imgs):
+    for img in flat_imgs:
+        if is_valid_flattening(img):
+            pass
+        else:
+            return False
+    return True
+
+
 # length of a vector from scratch
 def vector_length(x):
     len = 0
@@ -137,6 +146,16 @@ def is_valid_encoding(one_hot_label):
         return False
     else:
         return True
+
+
+def is_valid_encoding_dataset(one_hot_labels):
+    for label in one_hot_labels:
+        if is_valid_encoding(label):
+            pass
+        else:
+            return False
+
+    return True
 
 
 # one hot decode function for a single label
