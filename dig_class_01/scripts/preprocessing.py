@@ -13,37 +13,39 @@ from data_helper import (
 from visual import load_print, function_header, border_print_v1
 
 
-def preprocess_dataset(dataset: Path):
+def preprocess_dataset(dataset: Path, processed_dataset: Path):
     function_header("Executing preprocessing of dataset")
 
     train, val, test = pd.read_pickle(dataset)
 
-    load_print("Splitting the dataset into train, val, test sets...")
     # Split train, val, test
+    load_print("Splitting the dataset into train, val, test sets...")
     x_train, y_train = train
     x_val, y_val = val
     x_test, y_test = test
 
-    load_print("Normalizing the img vectors in train, val and test sets...")
     # Normalize images in train, val, test
+    load_print("Normalizing the img vectors in train, val and test sets...")
     norm_x_train = normalize_dataset(x_train)
     norm_x_val = normalize_dataset(x_val)
     norm_x_test = normalize_dataset(x_test)
 
-    load_print("One Hot encoding the labels in the train and val tests...")
     # One hot encode the labels in train, val
+    load_print("One Hot encoding the labels in the train and val tests...")
     one_hot_y_train = one_hot_encode_dataset(y_train)
     one_hot_y_val = one_hot_encode_dataset(y_val)
 
-    load_print("Repacking all the ready splits into one dataset")
     # Pack all the ready datasets
+    load_print("Repacking all the ready splits into one dataset")
     train = (norm_x_train, one_hot_y_train)
     val = (norm_x_val, one_hot_y_val)
     test = (norm_x_test, y_test)
 
     preprocessed_dataset = (train, val, test)
 
-    with open("../data/preprocessed_mnist.pkl", "wb") as f:
+    # Dump them back into a pickle file format
+    load_print(f"Dumping the processed dataset into: {processed_dataset}")
+    with open(processed_dataset, "wb") as f:
         pickle.dump(preprocessed_dataset, f)
 
 
@@ -89,9 +91,9 @@ def validate_preprocessed_dataset(dataset: Path):
 
 if __name__ == "__main__":
     dataset = Path("../data") / "mnist.pkl"
-    preprocessed_dataset = Path("../data") / "preprocessed_mnist.pkl"
-    if preprocessed_dataset.is_file():
+    processed_dataset = Path("../data") / "preprocessed_mnist.pkl"
+    if processed_dataset.is_file():
         print("Preprocessing already done")
     else:
-        preprocess_dataset(dataset)
-    validate_preprocessed_dataset(preprocessed_dataset)
+        preprocess_dataset(dataset, processed_dataset)
+    validate_preprocessed_dataset(processed_dataset)
