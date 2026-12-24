@@ -5,7 +5,7 @@ Contains the following functions
 3. get_num_batches
 """
 
-from pathlib import Path
+import math
 import numpy as np
 import pandas as pd
 
@@ -55,9 +55,10 @@ def gen_batches(split, batch_size):
 
 # to get number of generated batches
 def get_num_batches(split, split_name, batch_size):
-    x_batch, y_batch = gen_batches(split, batch_size)
-    print(f"Num x_{split_name} batch: {len(x_batch)}")
-    print(f"Num y_{split_name} batch: {len(y_batch)}")
+    xsplit, _ = split
+    nsamples = len(xsplit)
+    num_batches = math.ceil(nsamples / batch_size)
+    print(f"Num batches of {split_name} = {num_batches}")
 
 
 # Test cases
