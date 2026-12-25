@@ -10,7 +10,10 @@ Contains the following functions
 """
 
 import time
+import math
+
 from vector import ones, vector_length, dot, generate_random_vector
+from visual import function_header
 
 
 # calculate mean value of elements of list
@@ -59,7 +62,19 @@ def mean_squared_error(targets, predictions):
 
 
 # implementing the cross entropy loss function from scratch (for multiple values)
-def cross_entropy_loss(tagets, predictions): ...
+def categorical_cross_entropy(targets, predictions):
+    """
+    targets: one hot vectors
+    prediction: probability vectors
+    """
+    cce = 0
+    epsilon = 1e-15
+
+    for target, prediction in zip(targets, predictions):
+        prediction = max(prediction, epsilon)
+        cce += target * math.log(prediction)
+
+    return -cce
 
 
 # Test cases
@@ -117,9 +132,7 @@ def mean_abs_err_test():
 
 
 def mean_squared_err_test():
-    print("Executing test cases for the mean squared function...")
-    time.sleep(3)
-    print("----Mean Squared Error between random vectors----")
+    function_header("Executing test cases for the mean squared function")
     print(f"{mean_squared_error(generate_random_vector(5), generate_random_vector(5))}")
     print(f"{mean_squared_error(generate_random_vector(1), generate_random_vector(1))}")
     print(
@@ -130,10 +143,19 @@ def mean_squared_err_test():
     # vectors of unequal lengths
 
 
+def categorical_cross_entropy_test():
+    function_header("Executing test cases for the categorical cross entropy function")
+    targets = [0, 0, 1, 0, 0]
+    predictions = [0.05, 0.10, 0.70, 0.05, 0.10]
+    cce = categorical_cross_entropy(targets, predictions)
+    print(f"Targets: {targets}, Predictions: {predictions}, CCE: {cce}")
+
+
 if __name__ == "__main__":
-    print("----Performing tests for the losses.py file----")
-    abs_error_test()
-    squared_error_test()
-    mean_val_functions_test()
-    mean_abs_err_test()
-    mean_squared_err_test()
+    function_header("Performing tests for the losses.py file")
+    # abs_error_test()
+    # squared_error_test()
+    # mean_val_functions_test()
+    # mean_abs_err_test()
+    # mean_squared_err_test()
+    categorical_cross_entropy_test()

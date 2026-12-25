@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from visual import function_header
+from matrix import mat_transpose
 
 
 # Identity Activation Function
@@ -174,6 +175,38 @@ def relu(input):
         return relu_arr(input)
 
 
+# the softmax activation function for multiclass classification
+def softmax(logits):
+    exp_logits = []
+    max_logit = np.max(logits)
+    for logit in logits:
+        exp_logits.append(np.exp(logit - max_logit))
+    sum_exp_logits = 0
+    for logit in exp_logits:
+        sum_exp_logits += logit
+    for i in range(len(exp_logits)):
+        exp_logits[i] /= sum_exp_logits
+
+    return exp_logits
+
+
+def softmax_matrix(logits):
+    # logits shape should be(batch_size, num_classes)
+    exp_logits = []
+    for logit in logits:
+        exp_logits.append(softmax(logit))
+    return exp_logits
+
+
+# the combined derivative calculation of softmax + cce
+def softmax_cce_gradient(targets, predictions):
+    grad = []
+    for target, prediction in zip(targets, predictions):
+        grad.append(prediction - target)
+
+    return grad
+
+
 # Test cases
 def identity_test():
     function_header(f"Executing test cases for identity function...")
@@ -212,10 +245,28 @@ def der_sigmoid_test():
     )
 
 
+def softmax_test():
+    function_header("Executing test cases for the Softmax activation function")
+    print(f"softmax([2.0, 1.0, 0.1]) = {softmax([2.0, 1.0, 0.1])}")
+    print(f"softmax([1000, 1001, 1002]) = {softmax([1000, 1001, 1002])}")
+    print(f"softmax([0, 0, 0]) = {softmax([0, 0, 0])}")
+
+
+def softmax_cce_grad_test():
+    function_header("Executing test cases for the Softmax CCE Gradient function")
+    targets = [0, 0, 1, 0, 0]
+    predictions = [0.05, 0.10, 0.70, 0.05, 0.10]
+    grads = softmax_cce_gradient(targets, predictions)
+    print(f"Grads for Targets: {targets}, Predictions: {predictions} = {grads}")
+    print(f"Sum of Grads = {sum(grads)}")
+
+
 if __name__ == "__main__":
     function_header("Running test cases for the activations.py file")
     # step_test()
     # generate_sigmoid_plot_test()
     # identity_test()
     # der_identity_test()
-    der_sigmoid_test()
+    # der_sigmoid_test()
+    # softmax_test()
+    softmax_cce_grad_test()
