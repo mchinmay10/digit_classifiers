@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from visual import function_header
+from matrix import mat_transpose
 
 
 # Identity Activation Function
@@ -186,6 +187,14 @@ def softmax(logits):
     for i in range(len(exp_logits)):
         exp_logits[i] /= sum_exp_logits
 
+    return exp_logits
+
+
+def softmax_matrix(logits):
+    # logits shape should be(batch_size, num_classes)
+    exp_logits = []
+    for logit in logits:
+        exp_logits.append(softmax(logit))
     return exp_logits
 
 
