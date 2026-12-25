@@ -2,6 +2,7 @@ from visual import function_header, load_print, border_print_v1
 from layers import DenseLayer_v3, DenseLayer_v4, DenseLayer_v5
 from losses import mean_squared_error
 from matrix import scalar_mul, mat_add
+from activations import identity, der_identity
 
 
 # First iteration of Network class representing a simple neural network
@@ -184,14 +185,20 @@ class Network_v3:
         num_layers: int,
         weights: list[list[list[float]]],
         biases: list[list[float]],
+        activations,
+        der_activations,
     ):
         self.num_layers = num_layers
         self.weights = weights
         self.biases = biases
+        self.activations = activations
+        self.der_activations = der_activations
 
         self.layers: list[DenseLayer_v5] = []
         for i in range(num_layers):
-            self.layers.append(DenseLayer_v5(weights[i], biases[i]))
+            self.layers.append(
+                DenseLayer_v5(weights[i], biases[i], activations[i], der_activations[i])
+            )
 
     def forward(self, x: list[list[float]]):
         inter_x = x.copy()
@@ -286,7 +293,12 @@ def show_analytical_grads_for_network_v3():
     num_layers = 2
     weights = [[[1.0, 1.0], [1.0, 1.0]], [[1.0, 1.0]]]
     biases = [[0.5, 0.5], [0.2]]
-    network = Network_v3(num_layers, weights, biases)
+    activations = [identity, identity]
+    der_activations = [
+        der_identity,
+        der_identity,
+    ]
+    network = Network_v3(num_layers, weights, biases, activations, der_activations)
     x = [[1.0, 1.0]]
     target = [0.5]
     load_print("Forward pass started...")
@@ -305,7 +317,12 @@ def simulate_symmetry_problem():
     nlayers = 1
     weights = [[[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]]
     biases = [[0.0, 0.0, 0.0]]
-    n = Network_v3(nlayers, weights, biases)
+    activations = [identity, identity]
+    der_activations = [
+        der_identity,
+        der_identity,
+    ]
+    n = Network_v3(nlayers, weights, biases, activations, der_activations)
     x = [[0.74, 0.32]]
     y = [0.5, 0.5, 0.5]
     load_print("Forward pass started...")
