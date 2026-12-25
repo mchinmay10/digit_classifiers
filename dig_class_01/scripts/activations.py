@@ -174,6 +174,21 @@ def relu(input):
         return relu_arr(input)
 
 
+# the softmax activation function for multiclass classification
+def softmax(logits):
+    exp_logits = []
+    max_logit = np.max(logits)
+    for logit in logits:
+        exp_logits.append(np.exp(logit - max_logit))
+    sum_exp_logits = 0
+    for logit in exp_logits:
+        sum_exp_logits += logit
+    for i in range(len(exp_logits)):
+        exp_logits[i] /= sum_exp_logits
+
+    return exp_logits
+
+
 # Test cases
 def identity_test():
     function_header(f"Executing test cases for identity function...")
@@ -212,10 +227,18 @@ def der_sigmoid_test():
     )
 
 
+def softmax_test():
+    function_header("Executing test cases for the Softmax activation function")
+    print(f"softmax([2.0, 1.0, 0.1]) = {softmax([2.0, 1.0, 0.1])}")
+    print(f"softmax([1000, 1001, 1002]) = {softmax([1000, 1001, 1002])}")
+    print(f"softmax([0, 0, 0]) = {softmax([0, 0, 0])}")
+
+
 if __name__ == "__main__":
     function_header("Running test cases for the activations.py file")
     # step_test()
     # generate_sigmoid_plot_test()
     # identity_test()
     # der_identity_test()
-    der_sigmoid_test()
+    # der_sigmoid_test()
+    softmax_test()
