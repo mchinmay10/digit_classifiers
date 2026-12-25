@@ -1,23 +1,30 @@
 import math
+import numpy as np
 
-from visual import function_header
+from visual import function_header, border_print_v1
 
 
 # function to determine lower and upper bounds of xavier / glorot initialization
 def xavier_uniform_bounds(nin, nout):
     nsum = nin + nout
     low = -math.sqrt(6 / nsum)
-    high = -low
+    high = math.sqrt(6 / nsum)
     return (low, high)
 
 
 # initialize random weights using a normal distribution
-def init_random_weights(nin, nout): ...
+def init_random_weights(nin, nout, mean: float = 0.0, std_dev: float = 1.0):
+    return np.random.normal(
+        mean,
+        std_dev,
+        (nout, nin),
+    )
 
 
 # initialize weights using Xavier Uniform initialization
-def init_xavier(nin, nout):
+def init_xavier_weights(nin, nout):
     low, up = xavier_uniform_bounds(nin, nout)
+    return np.random.uniform(low, up, (nout, nin))
 
 
 # initialize weights using He Normal distribution
@@ -43,7 +50,31 @@ def init_zero_biases_network(nouts):
     return biases
 
 
-# Test cases;
+# Test cases:
+def init_random_weights_test():
+    function_header("Executing test cases for initiate random weights function")
+    border_print_v1("Init stats for layer with nin=784, nout=128")
+    l1_weights = init_random_weights(784, 128, 0.0, 1.0)
+    print(f"Weights = {l1_weights}")
+    print(f"Shape of weights = {l1_weights.shape}")
+    border_print_v1("Init stats for layer with nin=128, nout=128")
+    l2_weights = init_random_weights(128, 10, 0.0, 1.0)
+    print(f"Weights = {l2_weights}")
+    print(f"Shape of weights = {l2_weights.shape}")
+
+
+def init_xavier_weights_test():
+    function_header("Executing test cases for initiate xavier uniform ")
+    border_print_v1("Init stats for layer with nin=784, nout=128")
+    l1_weights = init_xavier_weights(784, 128)
+    print(f"Weights = {l1_weights}")
+    print(f"Shape of weights = {l1_weights.shape}")
+    border_print_v1("Init stats for layer with nin=128, nout=128")
+    l2_weights = init_xavier_weights(128, 10)
+    print(f"Weights = {l2_weights}")
+    print(f"Shape of weights = {l2_weights.shape}")
+
+
 def xavier_bounds_test():
     function_header("Executing test cases for the xavier uniform bounds function")
     print(f"For first layer: nin=784, nout=128 = ({xavier_uniform_bounds(784, 128)})")
@@ -65,6 +96,8 @@ def init_zero_biases_network_test():
 
 
 if __name__ == "__main__":
+    # init_random_weights_test()
+    init_xavier_weights_test()
     # xavier_bounds_test()
     # init_zero_biases_layer_test()
-    init_zero_biases_network_test()
+    # init_zero_biases_network_test()
