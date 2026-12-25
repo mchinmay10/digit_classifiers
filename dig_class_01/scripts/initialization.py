@@ -50,6 +50,15 @@ def init_zero_biases_network(nouts):
     return biases
 
 
+def xavier_weights_stats(weights):
+    print(f"Weights = {weights}")
+    print(f"Shape of weights = {weights.shape}")
+    print(f"Min: {np.min(weights)}")
+    print(f"Max: {np.max(weights)}")
+    print(f"Mean: {np.mean(weights)}")
+    print(f"Std: {np.std(weights)}")
+
+
 # Test cases:
 def init_random_weights_test():
     function_header("Executing test cases for initiate random weights function")
@@ -67,12 +76,10 @@ def init_xavier_weights_test():
     function_header("Executing test cases for initiate xavier uniform ")
     border_print_v1("Init stats for layer with nin=784, nout=128")
     l1_weights = init_xavier_weights(784, 128)
-    print(f"Weights = {l1_weights}")
-    print(f"Shape of weights = {l1_weights.shape}")
+    xavier_weights_stats(l1_weights)
     border_print_v1("Init stats for layer with nin=128, nout=128")
     l2_weights = init_xavier_weights(128, 10)
-    print(f"Weights = {l2_weights}")
-    print(f"Shape of weights = {l2_weights.shape}")
+    xavier_weights_stats(l2_weights)
 
 
 def xavier_bounds_test():
