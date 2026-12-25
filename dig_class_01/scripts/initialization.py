@@ -72,6 +72,7 @@ def init_zero_biases_network(nouts):
     return biases
 
 
+# function that gives out weight related statistics for debugging
 def weights_stats(weights):
     print(f"Weights = {weights}")
     print(f"Shape of weights = {weights.shape}")
@@ -79,6 +80,26 @@ def weights_stats(weights):
     print(f"Max: {np.max(weights)}")
     print(f"Mean: {np.mean(weights)}")
     print(f"Std: {np.std(weights)}")
+
+
+# function that gives out bias related statistics for debugging
+def biases_stats(biases):
+    print(f"Biases: {biases}")
+    print(f"Len of biases = {len(biases)}")
+
+
+# function to initialize weights and biases of our digit classifier network
+def init_w_and_b(l1_params, l2_params):
+    l1_in, l1_out = l1_params
+    l2_in, l2_out = l2_params
+
+    l1_weights = init_he_normal_weights(l1_in, l1_out)
+    l1_biases = init_zero_biases_layer(l1_out)
+
+    l2_weights = init_xavier_weights(l2_in, l2_out)
+    l2_biases = init_zero_biases_layer(l2_out)
+
+    return ((l1_weights, l1_biases), (l2_weights, l2_biases))
 
 
 # Test cases:
@@ -142,11 +163,25 @@ def init_zero_biases_network_test():
     )
 
 
+def init_w_and_b_test():
+    function_header("Exeuting test cases for the init w and b function")
+    l1_w_and_b, l2_w_and_b = init_w_and_b((784, 128), (128, 10))
+    l1_weights, l1_biases = l1_w_and_b
+    l2_weights, l2_biases = l2_w_and_b
+    border_print_v1("Weight and Bias stats for layer with nin=784, nout=128")
+    weights_stats(l1_weights)
+    biases_stats(l1_biases)
+    border_print_v1("Weight and Bias stats for layer with nin=128, nout=128")
+    weights_stats(l2_weights)
+    biases_stats(l2_biases)
+
+
 if __name__ == "__main__":
     # init_random_weights_test()
     # init_xavier_weights_test()
-    init_he_normal_weights_test()
-    init_he_uniform_weights_test()
+    # init_he_normal_weights_test()
+    # init_he_uniform_weights_test()
     # xavier_bounds_test()
     # init_zero_biases_layer_test()
     # init_zero_biases_network_test()
+    init_w_and_b_test()
