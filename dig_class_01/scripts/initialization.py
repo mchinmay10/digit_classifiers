@@ -42,13 +42,13 @@ def init_xavier_weights(nin, nout):
 
 
 # initialize weights using He Normal distribution
-def init_normal_he(nin, nout):
+def init_he_normal_weights(nin, nout):
     mean, std = he_normal_params(nin)
     return np.random.normal(mean, std, (nout, nin))
 
 
 # initialize weights using He uniform distribution
-def init_uniform_he(nin, nout):
+def init_he_uniform_weights(nin, nout):
     low, high = he_uniform_bounds(nin)
     return np.random.uniform(low, high, (nout, nin))
 
@@ -82,6 +82,12 @@ def weights_stats(weights):
 
 
 # Test cases:
+def xavier_bounds_test():
+    function_header("Executing test cases for the xavier uniform bounds function")
+    print(f"For first layer: nin=784, nout=128 = ({xavier_uniform_bounds(784, 128)})")
+    print(f"For second layer: nin=128, nout=10 = ({xavier_uniform_bounds(128, 10)})")
+
+
 def init_random_weights_test():
     function_header("Executing test cases for initiate random weights function")
     border_print_v1("Init stats for layer with nin=784, nout=128")
@@ -94,18 +100,32 @@ def init_random_weights_test():
 
 def init_xavier_weights_test():
     function_header("Executing test cases for initiate xavier uniform ")
-    border_print_v1("Init stats for layer with nin=784, nout=128")
+    border_print_v1("Weight stats for layer with nin=784, nout=128")
     l1_weights = init_xavier_weights(784, 128)
     weights_stats(l1_weights)
-    border_print_v1("Init stats for layer with nin=128, nout=128")
+    border_print_v1("Weight stats for layer with nin=128, nout=128")
     l2_weights = init_xavier_weights(128, 10)
     weights_stats(l2_weights)
 
 
-def xavier_bounds_test():
-    function_header("Executing test cases for the xavier uniform bounds function")
-    print(f"For first layer: nin=784, nout=128 = ({xavier_uniform_bounds(784, 128)})")
-    print(f"For second layer: nin=128, nout=10 = ({xavier_uniform_bounds(128, 10)})")
+def init_he_normal_weights_test():
+    function_header("Executing test cases for initiate he normal weights")
+    border_print_v1("Weight stats for layer with nin=784, nout=128")
+    l1_weights = init_he_normal_weights(784, 128)
+    weights_stats(l1_weights)
+    border_print_v1("Weight stats for layer with nin=128, nout=10")
+    l2_weights = init_he_normal_weights(128, 10)
+    weights_stats(l2_weights)
+
+
+def init_he_uniform_weights_test():
+    function_header("Executing test cases for initiate he uniform weights")
+    border_print_v1("Weight stats for layer with nin=784, nout=128")
+    l1_weights = init_he_uniform_weights(784, 128)
+    weights_stats(l1_weights)
+    border_print_v1("Weight stats for layer with nin=128, nout=10")
+    l2_weights = init_he_uniform_weights(128, 10)
+    weights_stats(l2_weights)
 
 
 def init_zero_biases_layer_test():
@@ -124,7 +144,9 @@ def init_zero_biases_network_test():
 
 if __name__ == "__main__":
     # init_random_weights_test()
-    init_xavier_weights_test()
+    # init_xavier_weights_test()
+    init_he_normal_weights_test()
+    init_he_uniform_weights_test()
     # xavier_bounds_test()
     # init_zero_biases_layer_test()
     # init_zero_biases_network_test()
