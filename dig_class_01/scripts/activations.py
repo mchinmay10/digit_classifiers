@@ -189,6 +189,15 @@ def softmax(logits):
     return exp_logits
 
 
+# the combined derivative calculation of softmax + cce
+def softmax_cce_gradient(targets, predictions):
+    grad = []
+    for target, prediction in zip(targets, predictions):
+        grad.append(prediction - target)
+
+    return grad
+
+
 # Test cases
 def identity_test():
     function_header(f"Executing test cases for identity function...")
@@ -234,6 +243,15 @@ def softmax_test():
     print(f"softmax([0, 0, 0]) = {softmax([0, 0, 0])}")
 
 
+def softmax_cce_grad_test():
+    function_header("Executing test cases for the Softmax CCE Gradient function")
+    targets = [0, 0, 1, 0, 0]
+    predictions = [0.05, 0.10, 0.70, 0.05, 0.10]
+    grads = softmax_cce_gradient(targets, predictions)
+    print(f"Grads for Targets: {targets}, Predictions: {predictions} = {grads}")
+    print(f"Sum of Grads = {sum(grads)}")
+
+
 if __name__ == "__main__":
     function_header("Running test cases for the activations.py file")
     # step_test()
@@ -241,4 +259,5 @@ if __name__ == "__main__":
     # identity_test()
     # der_identity_test()
     # der_sigmoid_test()
-    softmax_test()
+    # softmax_test()
+    softmax_cce_grad_test()
