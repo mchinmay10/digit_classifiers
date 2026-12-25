@@ -256,6 +256,7 @@ class Network_v3:
 
 
 def compare_analytical_numerical_grads():
+    function_header("Compare Analytical and Numerical Gradients for Network v2")
     num_layers = 2
     neurons_in_each_layer = [2, 1]
     weights = [[[1.0, 1.0], [1.0, 1.0]], [[1.0, 1.0]]]
@@ -267,7 +268,7 @@ def compare_analytical_numerical_grads():
         biases_for_each_layer,
     )
     n_input = [1.0, 1.0]
-    target = [0.5, 0.5]
+    target = [0.5]
     epsilon = 0.001
     load_print("Forward pass started...")
     network.forward(n_input)
@@ -281,12 +282,13 @@ def compare_analytical_numerical_grads():
 
 
 def show_analytical_grads_for_network_v3():
+    function_header("Show Analytical Gradients for Network v3")
     num_layers = 2
     weights = [[[1.0, 1.0], [1.0, 1.0]], [[1.0, 1.0]]]
     biases = [[0.5, 0.5], [0.2]]
     network = Network_v3(num_layers, weights, biases)
     x = [[1.0, 1.0]]
-    target = [0.5, 0.5]
+    target = [0.5]
     load_print("Forward pass started...")
     network.forward(x)
     load_print("Forward pass finished. Proceeding with backprop...")
@@ -294,6 +296,25 @@ def show_analytical_grads_for_network_v3():
     load_print("Backprop finished.")
     border_print_v1("Analytical Gradients:")
     network.show_dL_dw_and_dL_db()
+
+
+def simulate_symmetry_problem():
+    function_header(
+        "Simulating Symmetry problem in the case of weights and bias initialization"
+    )
+    nlayers = 1
+    weights = [[[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]]]
+    biases = [[0.0, 0.0, 0.0]]
+    n = Network_v3(nlayers, weights, biases)
+    x = [[0.74, 0.32]]
+    y = [0.5, 0.5, 0.5]
+    load_print("Forward pass started...")
+    n.forward(x)
+    load_print("Forward pass finished. Proceeding with backprop...")
+    n.backprop(y)
+    load_print("Backprop finished.")
+    border_print_v1("Analytical Gradients")
+    n.show_dL_dw_and_dL_db()
 
 
 # Test cases
@@ -308,5 +329,6 @@ def network_v1_forward_test():
 
 if __name__ == "__main__":
     # network_v1_forward_test()
-    compare_analytical_numerical_grads()
+    # compare_analytical_numerical_grads()
     show_analytical_grads_for_network_v3()
+    # simulate_symmetry_problem()
