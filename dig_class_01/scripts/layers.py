@@ -464,6 +464,7 @@ class DenseLayer_v5:
         x: list[list[float]],
     ) -> list[list[float]]:
         if len(x[0]) == self.num_inputs:
+            self.bwd = 0
             self.fwd = 1
             self.x = x
             x_t = mat_transpose(self.x)
@@ -519,7 +520,7 @@ class DenseLayer_v5:
             dactivation_args_db.append(temp)
         return hadamard_product(had_prod, dactivation_args_db)
 
-    # to design backprop for a layer represented as matrix
+    # backprop for a layer represented as matrix
     def layer_backprop(self, dL_da):
         if len(dL_da[0]) != self.num_neurons:
             return "Dimensionality Error! Check initialisation..."
@@ -533,6 +534,23 @@ class DenseLayer_v5:
                 self.dL_db = self.prep_dL_db(had_prod)
                 w_t = mat_transpose(self.weights)
                 back_prop_t = mat_mul(w_t, self.dL_dz)
+                self.dL_dx = mat_transpose(back_prop_t)
+                return self.dL_dx
+
+    # backprop for an output layer designed as a matrix
+
+    def layer_backprop_from_logits(self, dL_dactivation_args):
+        if len(dL_dactivation_args[0]) != self.num_neurons:
+            return "Dimensionality Error! Check initialization..."
+        else:
+            if self.fwd == 0:
+                return f"Please perform forward pass first"
+            else:
+                self.bwd = 1
+                self.dL_dw = mat_mul(dL_dactivation_args, self.x)
+                self.dL_db = dL_dactivation_args
+                w_t = mat_transpose(self.weights)
+                back_prop_t = mat_mul(w_t, dL_dactivation_args)
                 self.dL_dx = mat_transpose(back_prop_t)
                 return self.dL_dx
 
