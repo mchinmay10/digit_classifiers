@@ -238,12 +238,6 @@ class Network_v3:
             temp.append(2 * diff / output_len)
         self.dL_dnet_outs.append(temp)
 
-    def dL_dnet_outs_for_logits(
-        self,
-        target: list[float],
-    ):
-        return softmax_cce_gradient(target, self.net_out[0])
-
     def backprop(
         self,
         target: list[float],
@@ -255,7 +249,7 @@ class Network_v3:
             # Output layer
             if i == self.num_layers - 1:
                 inter_derivs = self.layers[i].layer_backprop_from_logits(
-                    self.dL_dnet_outs_for_logits(target)
+                    self.layers[i].layer_backprop(self.dL_dnet_outs)
                 )
             else:
                 # Layers other than the output layer
@@ -381,6 +375,6 @@ def network_v1_forward_test():
 if __name__ == "__main__":
     # network_v1_forward_test()
     # compare_analytical_numerical_grads()
-    # show_analytical_grads_for_network_v3()
-    show_analytical_grads_for_network_v3_with_softmax()
+    show_analytical_grads_for_network_v3()
+    # show_analytical_grads_for_network_v3_with_softmax()
     # simulate_symmetry_problem()
