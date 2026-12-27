@@ -1,8 +1,15 @@
 from visual import function_header, load_print, border_print_v1
 from layers import DenseLayer_v3, DenseLayer_v4, DenseLayer_v5
-from losses import mean_squared_error
+from losses import mean_squared_error, categorical_cross_entropy
 from matrix import scalar_mul, mat_add
-from activations import identity, der_identity
+from activations import (
+    identity,
+    der_identity,
+    relu,
+    der_relu,
+    softmax,
+    softmax_cce_gradient,
+)
 
 
 # First iteration of Network class representing a simple neural network
@@ -213,7 +220,7 @@ class Network_v3:
         self,
         target: list[float],
     ):
-        self.loss = mean_squared_error(
+        self.loss = categorical_cross_entropy(
             target,
             self.net_out[0],
         )
@@ -231,6 +238,12 @@ class Network_v3:
             temp.append(2 * diff / output_len)
         self.dL_dnet_outs.append(temp)
 
+    def dL_dnet_outs_for_logits(
+        self,
+        target: list[float],
+    ):
+        return softmax_cce_gradient(target, self.net_out[0])
+
     def backprop(
         self,
         target: list[float],
@@ -241,7 +254,9 @@ class Network_v3:
         for i in range(self.num_layers - 1, -1, -1):
             # Output layer
             if i == self.num_layers - 1:
-                inter_derivs = self.layers[i].layer_backprop(self.dL_dnet_outs)
+                inter_derivs = self.layers[i].layer_backprop_from_logits(
+                    self.dL_dnet_outs_for_logits(target)
+                )
             else:
                 # Layers other than the output layer
                 layer_out_rev = self.layers[i].layer_backprop(inter_derivs)
@@ -310,6 +325,25 @@ def show_analytical_grads_for_network_v3():
     network.show_dL_dw_and_dL_db()
 
 
+def show_analytical_grads_for_network_v3_with_softmax():
+    function_header("Show Analytical Gradient for Network v3 with Softmax for logits")
+    num_layers = 2
+    weights = [[[1.0, 1.0], [1.0, 1.0]], [[1.0, 1.0]]]
+    biases = [[0.5, 0.5], [0.2]]
+    activations = [identity, softmax]
+    der_activations = [der_identity, softmax_cce_gradient]
+    n = Network_v3(num_layers, weights, biases, activations, der_activations)
+    x = [[1.0, 1.0]]
+    target = [0.5]
+    load_print("Forward pass started...")
+    n.forward(x)
+    load_print("Forward pass finished. Proceeding with backprop...")
+    n.backprop(target)
+    load_print("Backprop finished.")
+    border_print_v1("Analytical Gradients:")
+    n.show_dL_dw_and_dL_db()
+
+
 def simulate_symmetry_problem():
     function_header(
         "Simulating Symmetry problem in the case of weights and bias initialization"
@@ -347,5 +381,6 @@ def network_v1_forward_test():
 if __name__ == "__main__":
     # network_v1_forward_test()
     # compare_analytical_numerical_grads()
-    show_analytical_grads_for_network_v3()
+    # show_analytical_grads_for_network_v3()
+    show_analytical_grads_for_network_v3_with_softmax()
     # simulate_symmetry_problem()
