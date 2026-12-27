@@ -150,16 +150,17 @@ def generate_sigmoid_plot(nums):
     plt.show()
 
 
-# implementing the rectified linear unit function from scratch
-def relu_single(x):
-    if x > 0:
+# Rectified Linear Unit Function
+# Rectified Linear Unit Function for a single input
+def relu_single(x: float) -> float:
+    if x > 0.0:
         return x
     else:
-        return 0
+        return 0.0
 
 
-# rectified linear unit for an array of nums as input
-def relu_arr(nums):
+# Rectified Linear Unit function for an array
+def relu_arr(nums: list[float]) -> list[float]:
     relu_array = []
     for x in nums:
         relu_array.append(relu_single(x))
@@ -167,12 +168,16 @@ def relu_arr(nums):
     return relu_array
 
 
-# the final relu function with added flexibility
-def relu(input):
+# Final combined Rectified Linear Unit Function
+def relu(input) -> list[float] | float:
     if type(input) != list:
         return relu_single(input)
     else:
         return relu_arr(input)
+
+
+def der_relu(input):
+    return 1.0
 
 
 # the softmax activation function for multiclass classification
