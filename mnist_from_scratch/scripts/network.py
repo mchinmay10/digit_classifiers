@@ -1,7 +1,7 @@
 from visual import function_header, load_print, border_print_v1
 from layers import DenseLayer_v3, DenseLayer_v4, DenseLayer_v5
 from losses import mean_squared_error, categorical_cross_entropy
-from matrix import scalar_mul, mat_add
+from matrix import scalar_mul, mat_add, mat_transpose
 from activations import (
     identity,
     der_identity,
@@ -220,7 +220,7 @@ class Network_v3:
         self,
         target: list[float],
     ):
-        self.loss = categorical_cross_entropy(
+        self.loss = mean_squared_error(
             target,
             self.net_out[0],
         )
@@ -271,6 +271,20 @@ class Network_v3:
             load_print(f"dL_db: {self.layers[i].dL_db}")
 
 
+# A child class of Network v3 that incorporates logits, softmax and categorical cross entropy loss
+class Network_v4(Network_v3):
+
+    def network_fwd_debug(self):
+        border_print_v1("Intermediate activated output of layers of the network")
+        for layer in self.layers:
+            layer.layer_fwd_debug()
+
+    def loss_calc(self, target: list[float]):
+        self.loss = categorical_cross_entropy(target, self.net_out[0])
+
+    def dL_dnet_out_from_logits(self, target: list[float]): ...
+
+
 def compare_analytical_numerical_grads():
     function_header("Compare Analytical and Numerical Gradients for Network v2")
     num_layers = 2
@@ -319,14 +333,14 @@ def show_analytical_grads_for_network_v3():
     network.show_dL_dw_and_dL_db()
 
 
-def show_analytical_grads_for_network_v3_with_softmax():
+def show_analytical_grads_for_network_v4_with_softmax():
     function_header("Show Analytical Gradient for Network v3 with Softmax for logits")
     num_layers = 2
     weights = [[[1.0, 1.0], [1.0, 1.0]], [[1.0, 1.0]]]
     biases = [[0.5, 0.5], [0.2]]
     activations = [identity, softmax]
     der_activations = [der_identity, softmax_cce_gradient]
-    n = Network_v3(num_layers, weights, biases, activations, der_activations)
+    n = Network_v4(num_layers, weights, biases, activations, der_activations)
     x = [[1.0, 1.0]]
     target = [0.5]
     load_print("Forward pass started...")
@@ -372,9 +386,25 @@ def network_v1_forward_test():
     load_print(f"Network output: {n.forward(x)}")
 
 
+def network_v4_forward_test():
+    function_header("Executing test cases for network v4 forward pass")
+    nlayers = 2
+    weights = [[[1.0, 2.0, 3.0], [4.0, -5.0, -6.0]], [[-3.0, 6.0]]]
+    biases = [[0.0, 0.0], [0.0]]
+    activations = [relu, softmax]
+    der_activations = [der_relu, softmax_cce_gradient]
+    n = Network_v4(nlayers, weights, biases, activations, der_activations)
+    x = [[7.0, 8.0, 9.0]]
+    load_print("Starting forward pass...")
+    n.forward(x)
+    load_print("Forward pass finished. Printing deets...")
+    n.network_fwd_debug()
+
+
 if __name__ == "__main__":
     # network_v1_forward_test()
     # compare_analytical_numerical_grads()
-    show_analytical_grads_for_network_v3()
-    # show_analytical_grads_for_network_v3_with_softmax()
+    # show_analytical_grads_for_network_v3()
+    # show_analytical_grads_for_network_v4_with_softmax()
     # simulate_symmetry_problem()
+    network_v4_forward_test()
