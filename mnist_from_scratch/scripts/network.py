@@ -1,7 +1,11 @@
+import pandas as pd
+import numpy as np
+from numpy.typing import NDArray
+
 from visual import function_header, load_print, border_print_v1
 from layers import DenseLayer_v3, DenseLayer_v4, DenseLayer_v5
 from losses import mean_squared_error, categorical_cross_entropy
-from matrix import scalar_mul, mat_add, mat_transpose
+from matrix import scalar_mul, mat_add, mat_shape
 from activations import (
     identity,
     der_identity,
@@ -10,6 +14,9 @@ from activations import (
     softmax,
     softmax_cce_gradient,
 )
+from initialization import init_w_and_b
+
+train, val, test = pd.read_pickle("../data/preprocessed_mnist.pkl")
 
 
 # First iteration of Network class representing a simple neural network
@@ -401,10 +408,35 @@ def network_v4_forward_test():
     n.network_fwd_debug()
 
 
+def network_v4_forward_real_mnist_sample_test():
+    function_header(
+        "Executing test cases for network v4 forward pass using a real mnist training sample"
+    )
+    nlayers = 2
+    l1_w_and_b, l2_w_and_b = init_w_and_b((784, 128), (128, 10))
+    l1_weights, l1_biases = l1_w_and_b
+    l2_weights, l2_biases = l2_w_and_b
+    weights = [l1_weights, l2_weights]
+    mod_weights = [w.tolist() for w in weights]
+    biases = [l1_biases, l2_biases]
+    activations = [relu, softmax]
+    der_activations = [der_relu, softmax_cce_gradient]
+    n = Network_v4(nlayers, mod_weights, biases, activations, der_activations)
+    x_train, y_train = train
+    x = x_train[0]
+    x = [x]
+    y = y_train[0]
+    load_print("Starting forward pass...")
+    n.forward(x)
+    load_print("Forward pass finished. Printing deets...")
+    n.network_fwd_debug()
+
+
 if __name__ == "__main__":
     # network_v1_forward_test()
     # compare_analytical_numerical_grads()
     # show_analytical_grads_for_network_v3()
     # show_analytical_grads_for_network_v4_with_softmax()
     # simulate_symmetry_problem()
-    network_v4_forward_test()
+    # network_v4_forward_test()
+    network_v4_forward_real_mnist_sample_test()
