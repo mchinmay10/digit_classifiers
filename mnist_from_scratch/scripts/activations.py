@@ -169,11 +169,19 @@ def relu_arr(nums: list[float]) -> list[float]:
 
 
 # Final combined Rectified Linear Unit Function
-def relu(input) -> list[float] | float:
-    if type(input) != list:
-        return relu_single(input)
+def relu(input) -> list[list[float]] | list[float] | float:
+    # To check whether input is an array
+    if type(input) == list:
+        # To check whether input is a matrix
+        if type(input[0]) == list:
+            ret_val = []
+            for ele in input:
+                ret_val.append(relu_arr(ele))
+            return ret_val
+        else:
+            return relu_arr(input)
     else:
-        return relu_arr(input)
+        return relu_single(input)
 
 
 # Derivative of Rectified Linear Unit function for a single input
