@@ -552,7 +552,7 @@ class DenseLayer_v5:
                 self.dL_dw = mat_mul(
                     mat_transpose(dL_dactivation_args_from_logits), self.x
                 )
-                self.dL_db = dL_dactivation_args_from_logits
+                self.dL_db = dL_dactivation_args_from_logits.copy()
                 w_t = mat_transpose(self.weights)
                 back_prop_t = mat_mul(
                     w_t, mat_transpose(dL_dactivation_args_from_logits)
