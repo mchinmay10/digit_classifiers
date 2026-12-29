@@ -343,9 +343,12 @@ class Network_v4(Network_v3):
                 layer_dL_dw.append(neuron_dL_dw)
             self.numerical_dL_dw.append(layer_dL_dw)
 
+        # TODO: implement a switch for more verbose debug output
+        """
         print(
             f"Numerical Gradients of loss w.r.t w for whole network = {self.numerical_dL_dw}"
         )
+        """
 
     def calc_gradient_analytically(self):
         function_header("Gradient of Loss w.r.t. weight for each neuron (Analytical):")
@@ -353,9 +356,12 @@ class Network_v4(Network_v3):
         for i in range(self.num_layers):
             self.analytical_dL_dw.append(self.layers[i].dL_dw)
 
+        # TODO: implement a switch for a more verbose debug output
+        """
         print(
             f"Analytical Grads of loss w.r.t. w for whole network = {self.analytical_dL_dw}"
         )
+        """
 
     def compare_analytical_and_numerical_dL_dw(self):
         tolerance = 1e-5
