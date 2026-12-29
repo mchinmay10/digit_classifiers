@@ -58,8 +58,10 @@ It simply means the following: \
 ### Why does the learning rate matter ?
 
 The learning rate can be imagined as the size with which we change our weights to minimize loss. \
-If the step size (or in other words the learning rate) is too large we might jump over the local minima of the loss function. \
-If the step size is too small the number of iterations might not be sufficient enough to reach the effective local minima. \
+If the step size (or in other words the learning rate) is too large we might jump over the local minima of the loss function.
+
+If the step size is too small the number of iterations might not be sufficient enough to reach the effective local minima.
+
 Hence over a series of passes, it is critical to identify the appropriate size of the learning rate.
 
 ### Discovering fully connected dense layers in a neural network
@@ -68,5 +70,18 @@ If you explore line number 29 (forward() function of Network_v1 class), you woul
 
 ### Designing neurons, layers and networks with generic activation functions
 
-It is important to consider general activation functions and their derivatives while designing the network in the form of loops. \
+It is important to consider general activation functions and their derivatives while designing the network in the form of loops.
+
 This makes it easier to extend the idea to networks in the matrices form.
+
+### What does full-batch gradient descent mean?
+
+Take for example our training batch includes 50000 samples. In a full batch gradient descent, one training iteration consists of:
+
+1. Forward propagate all 50000 samples
+
+2. Calculate loass across all samples
+
+3. Calculate gradients using all 50,000 samples
+
+4. Update the network parameters "once"
