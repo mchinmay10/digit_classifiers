@@ -290,6 +290,7 @@ class Network_v4(Network_v3):
         self.loss = categorical_cross_entropy(target, self.net_out[0])
 
     def dL_dnet_out_calc_from_logits(self, target: list[float]):
+        self.loss_calc(target)
         self.dL_dactivation_args_from_logits = softmax_cce_gradient(
             target, self.net_out[0]
         )
@@ -317,6 +318,84 @@ class Network_v4(Network_v3):
         border_print_v1("Backprop props shapes for each layer")
         for layer in self.layers:
             layer.layer_bwd_debug()
+
+    def calc_gradients_numerically(self, x, epsilon: float, target):
+        function_header("Gradient of Loss w.r.t. weight for each neuron (Numerical): ")
+        self.numerical_dL_dw = []
+        for i in range(self.num_layers):
+            neurons_i_layer = self.layers[i].weights
+            layer_dL_dw = []
+            for j in range(len(neurons_i_layer)):
+                weights_j_neuron = neurons_i_layer[j]
+                neuron_dL_dw = []
+                for k in range(len(weights_j_neuron)):
+                    neurons_i_layer[j][k] += epsilon
+                    self.forward(x)
+                    self.loss_calc(target)
+                    arg_1 = self.loss
+                    neurons_i_layer[j][k] -= 2 * epsilon
+                    self.forward(x)
+                    self.loss_calc(target)
+                    arg_2 = self.loss
+                    dL_dw = (arg_1 - arg_2) / (2 * epsilon)
+                    neurons_i_layer[j][k] += epsilon
+                    neuron_dL_dw.append(dL_dw)
+                layer_dL_dw.append(neuron_dL_dw)
+            self.numerical_dL_dw.append(layer_dL_dw)
+
+        print(
+            f"Numerical Gradients of loss w.r.t w for whole network = {self.numerical_dL_dw}"
+        )
+
+    def calc_gradient_analytically(self):
+        function_header("Gradient of Loss w.r.t. weight for each neuron (Analytical):")
+        self.analytical_dL_dw = []
+        for i in range(self.num_layers):
+            self.analytical_dL_dw.append(self.layers[i].dL_dw)
+
+        print(
+            f"Analytical Grads of loss w.r.t. w for whole network = {self.analytical_dL_dw}"
+        )
+
+    def compare_analytical_and_numerical_dL_dw(self):
+        tolerance = 1e-5
+        if len(self.numerical_dL_dw) == len(self.analytical_dL_dw):
+            print("✅ First Dimension matching")
+            first = len(self.numerical_dL_dw)
+        else:
+            print("❌ First Dimension not matching")
+
+        if len(self.numerical_dL_dw[0]) == len(self.analytical_dL_dw[0]):
+            print("✅ Second Dimension matching")
+            second = len(self.numerical_dL_dw)
+        else:
+            print("❌ Second Dimension not matching")
+
+        if len(self.numerical_dL_dw[0][0]) == len(self.analytical_dL_dw[0][0]):
+            print("✅ Third Dimension matching")
+            third = len(self.numerical_dL_dw)
+        else:
+            print("❌ Third Dimension not matching")
+
+        passed = 0
+        for i in range(first):
+            for j in range(second):
+                for k in range(third):
+                    if (
+                        abs(
+                            self.numerical_dL_dw[i][j][k]
+                            - self.analytical_dL_dw[i][j][k]
+                        )
+                        < tolerance
+                    ):
+                        passed = 1
+                    else:
+                        passed = 0
+
+        if passed == 1:
+            print("✅ Final comparison passed!")
+        else:
+            print("❌ Final comparision failed!")
 
 
 def compare_analytical_numerical_grads():
@@ -368,22 +447,53 @@ def show_analytical_grads_for_network_v3():
 
 
 def show_analytical_grads_for_network_v4_with_softmax():
-    function_header("Show Analytical Gradient for Network v3 with Softmax for logits")
-    num_layers = 2
-    weights = [[[1.0, 1.0], [1.0, 1.0]], [[1.0, 1.0]]]
-    biases = [[0.5, 0.5], [0.2]]
-    activations = [identity, softmax]
-    der_activations = [der_identity, softmax_cce_gradient]
-    n = Network_v4(num_layers, weights, biases, activations, der_activations)
-    x = [[1.0, 1.0]]
-    target = [0.5]
+    function_header("Show Analytical Gradient for Network v4 with Softmax for logits")
+    nlayers = 2
+    weights = [
+        [[1.5, 6.7, 4.2], [4.9, 3.2, 7.1], [0.5, 6.3, 4.7], [1.8, 3.4, 5.8]],
+        [[5.5, 6.9, 2.8, 3.3], [0.9, 8.5, 3.3, 4.9], [1.2, 4.2, 5.3, 6.4]],
+    ]
+    biases = [[4.3, 0.5, 0.9, 5.1], [3.2, 1.1, 2.2]]
+    activations = [relu, softmax]
+    der_activations = [der_relu, softmax_cce_gradient]
+    n = Network_v4(nlayers, weights, biases, activations, der_activations)
+    x = [[1.5, 1.0, 2.0]]
+    y = [0.0, 1.0, 0.0]
     load_print("Forward pass started...")
     n.forward(x)
     load_print("Forward pass finished. Proceeding with backprop...")
-    n.backprop(target)
+    n.backprop(y)
     load_print("Backprop finished.")
     border_print_v1("Analytical Gradients:")
     n.show_dL_dw_and_dL_db()
+
+
+def compare_numerical_and_analytical_grads_for_network_v4():
+    function_header(
+        "Compare Numerical and Analytical Grads for Network v4 with Softmax for logits"
+    )
+    nlayers = 2
+    weights = [
+        [[1.5, 6.7, 4.2], [4.9, 3.2, 7.1], [0.5, 6.3, 4.7], [1.8, 3.4, 5.8]],
+        [[5.5, 6.9, 2.8, 3.3], [0.9, 8.5, 3.3, 4.9], [1.2, 4.2, 5.3, 6.4]],
+    ]
+    biases = [[4.3, 0.5, 0.9, 5.1], [3.2, 1.1, 2.2]]
+    activations = [relu, softmax]
+    der_activations = [der_relu, softmax_cce_gradient]
+    n = Network_v4(nlayers, weights, biases, activations, der_activations)
+    x = [[1.5, 1.0, 2.0]]
+    y = [0.0, 1.0, 0.0]
+    epsilon = 1e-5
+    load_print("Forward pass started...")
+    n.forward(x)
+    load_print("Forward pass finished. Start with backprop...")
+    n.backprop(y)
+    load_print("Backprop finished. Calculating analytical grads...")
+    n.calc_gradient_analytically()
+    load_print("Analytical grads calculated. Calculating numerical grads...")
+    n.calc_gradients_numerically(x, epsilon, y)
+    load_print("Numerical grads calculated. Comparing them now!")
+    n.compare_analytical_and_numerical_dL_dw()
 
 
 def simulate_symmetry_problem():
@@ -470,4 +580,5 @@ if __name__ == "__main__":
     # show_analytical_grads_for_network_v4_with_softmax()
     # simulate_symmetry_problem()
     # network_v4_forward_test()
-    network_v4_epoch_real_mnist_sample_test()
+    # network_v4_epoch_real_mnist_sample_test()
+    compare_numerical_and_analytical_grads_for_network_v4()
