@@ -486,9 +486,12 @@ class DenseLayer_v5:
             load_print(f"Shape of activation args: {mat_shape(self.activation_args)}")
             load_print(f"Shape of layer output: {mat_shape(mat_transpose(self.a))}")
 
+            # TODO: prepare a switch for verbose debug
+            """
             border_print_v1("Layer Input and Output:")
             load_print(f"Input: {self.x}")
             load_print(f"Output: {mat_transpose(self.a)}")
+            """
         else:
             load_print("Please run forward pass first!")
 
@@ -538,19 +541,22 @@ class DenseLayer_v5:
                 return self.dL_dx
 
     # backprop for an output layer designed as a matrix
-
-    def layer_backprop_from_logits(self, dL_dactivation_args):
-        if len(dL_dactivation_args[0]) != self.num_neurons:
+    def layer_backprop_from_logits(self, dL_dactivation_args_from_logits):
+        if len(dL_dactivation_args_from_logits[0]) != self.num_neurons:
             return "Dimensionality Error! Check initialization..."
         else:
             if self.fwd == 0:
                 return f"Please perform forward pass first"
             else:
                 self.bwd = 1
-                self.dL_dw = mat_mul(dL_dactivation_args, self.x)
-                self.dL_db = dL_dactivation_args
+                self.dL_dw = mat_mul(
+                    mat_transpose(dL_dactivation_args_from_logits), self.x
+                )
+                self.dL_db = dL_dactivation_args_from_logits
                 w_t = mat_transpose(self.weights)
-                back_prop_t = mat_mul(w_t, dL_dactivation_args)
+                back_prop_t = mat_mul(
+                    w_t, mat_transpose(dL_dactivation_args_from_logits)
+                )
                 self.dL_dx = mat_transpose(back_prop_t)
                 return self.dL_dx
 
@@ -563,11 +569,13 @@ class DenseLayer_v5:
                 load_print(
                     f"Shape of dL_dx (actual backprop value): {mat_shape(self.dL_dx)}"
                 )
-                load_print(f"Shape of dL_dz: {mat_shape(self.dL_dz)}")
 
+                # TODO: Create a switch for verbose debug output
+                """
                 border_print_v1("Analytical Gradient values")
                 load_print(f"dL_dw: {self.dL_dw}")
                 load_print(f"dL_db: {self.dL_db}")
+                """
             else:
                 load_print("Please run backward pass first!")
         else:

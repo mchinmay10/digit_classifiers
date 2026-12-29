@@ -1,7 +1,11 @@
+import pandas as pd
+import numpy as np
+from numpy.typing import NDArray
+
 from visual import function_header, load_print, border_print_v1
 from layers import DenseLayer_v3, DenseLayer_v4, DenseLayer_v5
 from losses import mean_squared_error, categorical_cross_entropy
-from matrix import scalar_mul, mat_add
+from matrix import scalar_mul, mat_add, mat_shape
 from activations import (
     identity,
     der_identity,
@@ -10,6 +14,9 @@ from activations import (
     softmax,
     softmax_cce_gradient,
 )
+from initialization import init_w_and_b
+
+train, val, test = pd.read_pickle("../data/preprocessed_mnist.pkl")
 
 
 # First iteration of Network class representing a simple neural network
@@ -216,11 +223,12 @@ class Network_v3:
         self.net_out = inter_x
         return self.net_out
 
+    # I suspect that this isn't needed if we are directly working with loss derivatives
     def loss_calc(
         self,
         target: list[float],
     ):
-        self.loss = categorical_cross_entropy(
+        self.loss = mean_squared_error(
             target,
             self.net_out[0],
         )
@@ -238,12 +246,6 @@ class Network_v3:
             temp.append(2 * diff / output_len)
         self.dL_dnet_outs.append(temp)
 
-    def dL_dnet_outs_for_logits(
-        self,
-        target: list[float],
-    ):
-        return softmax_cce_gradient(target, self.net_out[0])
-
     def backprop(
         self,
         target: list[float],
@@ -254,9 +256,7 @@ class Network_v3:
         for i in range(self.num_layers - 1, -1, -1):
             # Output layer
             if i == self.num_layers - 1:
-                inter_derivs = self.layers[i].layer_backprop_from_logits(
-                    self.dL_dnet_outs_for_logits(target)
-                )
+                inter_derivs = self.layers[i].layer_backprop(self.dL_dnet_outs)
             else:
                 # Layers other than the output layer
                 layer_out_rev = self.layers[i].layer_backprop(inter_derivs)
@@ -275,6 +275,48 @@ class Network_v3:
             border_print_v1(f"Layer {i + 1}:")
             load_print(f"dL_dw: {self.layers[i].dL_dw}")
             load_print(f"dL_db: {self.layers[i].dL_db}")
+
+
+# A child class of Network v3 that incorporates logits, softmax and categorical cross entropy loss
+class Network_v4(Network_v3):
+
+    def network_fwd_debug(self):
+        border_print_v1("Intermediate activated output shapes of layers of the network")
+        for layer in self.layers:
+            layer.layer_fwd_debug()
+
+    # I suspect that this isn't needed if we are directly working with loss derivatives
+    def loss_calc(self, target: list[float]):
+        self.loss = categorical_cross_entropy(target, self.net_out[0])
+
+    def dL_dnet_out_calc_from_logits(self, target: list[float]):
+        self.dL_dactivation_args_from_logits = softmax_cce_gradient(
+            target, self.net_out[0]
+        )
+        self.dL_dactivation_args_from_logits = [self.dL_dactivation_args_from_logits]
+
+    def backprop(self, target: list[float]):
+        self.dL_dnet_out_calc_from_logits(target)
+        inter_derivs = []
+        for i in range(self.num_layers - 1, -1, -1):
+            # Output layer
+            if i == self.num_layers - 1:
+                inter_derivs = self.layers[i].layer_backprop_from_logits(
+                    self.dL_dactivation_args_from_logits
+                )
+            else:
+                # Layers other than the output layer
+                layer_out_rev = self.layers[i].layer_backprop(inter_derivs)
+                inter_derivs = layer_out_rev
+
+    def network_backprop_debug(self):
+        border_print_v1("Softmax-CCE Gradient")
+        print(
+            f"dL_dactivation_args_from_logits = {self.dL_dactivation_args_from_logits}"
+        )
+        border_print_v1("Backprop props shapes for each layer")
+        for layer in self.layers:
+            layer.layer_bwd_debug()
 
 
 def compare_analytical_numerical_grads():
@@ -325,14 +367,14 @@ def show_analytical_grads_for_network_v3():
     network.show_dL_dw_and_dL_db()
 
 
-def show_analytical_grads_for_network_v3_with_softmax():
+def show_analytical_grads_for_network_v4_with_softmax():
     function_header("Show Analytical Gradient for Network v3 with Softmax for logits")
     num_layers = 2
     weights = [[[1.0, 1.0], [1.0, 1.0]], [[1.0, 1.0]]]
     biases = [[0.5, 0.5], [0.2]]
     activations = [identity, softmax]
     der_activations = [der_identity, softmax_cce_gradient]
-    n = Network_v3(num_layers, weights, biases, activations, der_activations)
+    n = Network_v4(num_layers, weights, biases, activations, der_activations)
     x = [[1.0, 1.0]]
     target = [0.5]
     load_print("Forward pass started...")
@@ -378,9 +420,54 @@ def network_v1_forward_test():
     load_print(f"Network output: {n.forward(x)}")
 
 
+def network_v4_forward_test():
+    function_header("Executing test cases for network v4 forward pass")
+    nlayers = 2
+    weights = [[[1.0, 2.0, 3.0], [4.0, -5.0, -6.0]], [[-3.0, 6.0]]]
+    biases = [[0.0, 0.0], [0.0]]
+    activations = [relu, softmax]
+    der_activations = [der_relu, softmax_cce_gradient]
+    n = Network_v4(nlayers, weights, biases, activations, der_activations)
+    x = [[7.0, 8.0, 9.0]]
+    load_print("Starting forward pass...")
+    n.forward(x)
+    load_print("Forward pass finished. Printing deets...")
+    n.network_fwd_debug()
+
+
+def network_v4_epoch_real_mnist_sample_test():
+    function_header(
+        "Executing test cases for network v4 forward pass using a real mnist training sample"
+    )
+    nlayers = 2
+    l1_w_and_b, l2_w_and_b = init_w_and_b((784, 128), (128, 10))
+    l1_weights, l1_biases = l1_w_and_b
+    l2_weights, l2_biases = l2_w_and_b
+    weights = [l1_weights, l2_weights]
+    mod_weights = [w.tolist() for w in weights]
+    biases = [l1_biases, l2_biases]
+    activations = [relu, softmax]
+    der_activations = [der_relu, softmax_cce_gradient]
+    n = Network_v4(nlayers, mod_weights, biases, activations, der_activations)
+    x_train, y_train = train
+    x = x_train[0]
+    x = [x]
+    y = y_train[0]
+    load_print("Starting forward pass...")
+    n.forward(x)
+    load_print("Forward pass finished. Printing forward pass deets...")
+    n.network_fwd_debug()
+    load_print("Starting backprop...")
+    n.backprop(y)
+    load_print("Backprop finished. Printing backprop deets...")
+    n.network_backprop_debug()
+
+
 if __name__ == "__main__":
     # network_v1_forward_test()
     # compare_analytical_numerical_grads()
     # show_analytical_grads_for_network_v3()
-    show_analytical_grads_for_network_v3_with_softmax()
+    # show_analytical_grads_for_network_v4_with_softmax()
     # simulate_symmetry_problem()
+    # network_v4_forward_test()
+    network_v4_epoch_real_mnist_sample_test()

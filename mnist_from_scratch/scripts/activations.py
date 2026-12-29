@@ -169,15 +169,49 @@ def relu_arr(nums: list[float]) -> list[float]:
 
 
 # Final combined Rectified Linear Unit Function
-def relu(input) -> list[float] | float:
-    if type(input) != list:
-        return relu_single(input)
+def relu(input) -> list[list[float]] | list[float] | float:
+    # To check whether input is an array
+    if type(input) == list:
+        # To check whether input is a matrix
+        if type(input[0]) == list:
+            ret_val = []
+            for ele in input:
+                ret_val.append(relu_arr(ele))
+            return ret_val
+        else:
+            return relu_arr(input)
     else:
-        return relu_arr(input)
+        return relu_single(input)
 
 
+# Derivative of Rectified Linear Unit function for a single input
+def der_relu_single(input: float) -> float:
+    if input > 0.0:
+        return 1.0
+    else:
+        return 0.0
+
+
+# Final combined derivative of the Rectified Linear Unit
 def der_relu(input):
-    return 1.0
+    # To check if input is an array
+    if type(input) == list:
+        # To check if input is a matrix
+        if type(input[0]) == list:
+            ret_val = []
+            for i in range(len(input)):
+                temp = []
+                for j in range(len(input[0])):
+                    temp.append(der_relu_single(input[i][j]))
+                ret_val.append(temp)
+            return ret_val
+        else:
+            ret_val = []
+            for i in range(len(input)):
+                ret_val.append(der_relu_single(input[i]))
+            return ret_val
+    else:
+        return der_relu_single(input)
 
 
 # the softmax activation function for multiclass classification
@@ -250,6 +284,17 @@ def der_sigmoid_test():
     )
 
 
+def der_relu_test():
+    function_header(
+        "Executing test cases for the Derivative of rectified linear unit function"
+    )
+    print(f"der_relu(6.7) = {der_relu(6.7)}")
+    print(f"der_relu([3.8, 4.5, 0.0]) = {der_relu([3.8, 4.5, 0.0])}")
+    print(
+        f"der_relu([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]]) = {der_relu([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]])}"
+    )
+
+
 def softmax_test():
     function_header("Executing test cases for the Softmax activation function")
     print(f"softmax([2.0, 1.0, 0.1]) = {softmax([2.0, 1.0, 0.1])}")
@@ -273,5 +318,6 @@ if __name__ == "__main__":
     # identity_test()
     # der_identity_test()
     # der_sigmoid_test()
+    der_relu_test()
     # softmax_test()
-    softmax_cce_grad_test()
+    # softmax_cce_grad_test()
