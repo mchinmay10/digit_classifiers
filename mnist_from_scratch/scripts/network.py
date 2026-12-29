@@ -223,6 +223,7 @@ class Network_v3:
         self.net_out = inter_x
         return self.net_out
 
+    # I suspect that this isn't needed if we are directly working with loss derivatives
     def loss_calc(
         self,
         target: list[float],
@@ -255,9 +256,7 @@ class Network_v3:
         for i in range(self.num_layers - 1, -1, -1):
             # Output layer
             if i == self.num_layers - 1:
-                inter_derivs = self.layers[i].layer_backprop_from_logits(
-                    self.layers[i].layer_backprop(self.dL_dnet_outs)
-                )
+                inter_derivs = self.layers[i].layer_backprop(self.dL_dnet_outs)
             else:
                 # Layers other than the output layer
                 layer_out_rev = self.layers[i].layer_backprop(inter_derivs)
@@ -282,14 +281,42 @@ class Network_v3:
 class Network_v4(Network_v3):
 
     def network_fwd_debug(self):
-        border_print_v1("Intermediate activated output of layers of the network")
+        border_print_v1("Intermediate activated output shapes of layers of the network")
         for layer in self.layers:
             layer.layer_fwd_debug()
 
+    # I suspect that this isn't needed if we are directly working with loss derivatives
     def loss_calc(self, target: list[float]):
         self.loss = categorical_cross_entropy(target, self.net_out[0])
 
-    def dL_dnet_out_from_logits(self, target: list[float]): ...
+    def dL_dnet_out_calc_from_logits(self, target: list[float]):
+        self.dL_dactivation_args_from_logits = softmax_cce_gradient(
+            target, self.net_out[0]
+        )
+        self.dL_dactivation_args_from_logits = [self.dL_dactivation_args_from_logits]
+
+    def backprop(self, target: list[float]):
+        self.dL_dnet_out_calc_from_logits(target)
+        inter_derivs = []
+        for i in range(self.num_layers - 1, -1, -1):
+            # Output layer
+            if i == self.num_layers - 1:
+                inter_derivs = self.layers[i].layer_backprop_from_logits(
+                    self.dL_dactivation_args_from_logits
+                )
+            else:
+                # Layers other than the output layer
+                layer_out_rev = self.layers[i].layer_backprop(inter_derivs)
+                inter_derivs = layer_out_rev
+
+    def network_backprop_debug(self):
+        border_print_v1("Softmax-CCE Gradient")
+        print(
+            f"dL_dactivation_args_from_logits = {self.dL_dactivation_args_from_logits}"
+        )
+        border_print_v1("Backprop props shapes for each layer")
+        for layer in self.layers:
+            layer.layer_bwd_debug()
 
 
 def compare_analytical_numerical_grads():
@@ -408,7 +435,7 @@ def network_v4_forward_test():
     n.network_fwd_debug()
 
 
-def network_v4_forward_real_mnist_sample_test():
+def network_v4_epoch_real_mnist_sample_test():
     function_header(
         "Executing test cases for network v4 forward pass using a real mnist training sample"
     )
@@ -428,8 +455,12 @@ def network_v4_forward_real_mnist_sample_test():
     y = y_train[0]
     load_print("Starting forward pass...")
     n.forward(x)
-    load_print("Forward pass finished. Printing deets...")
+    load_print("Forward pass finished. Printing forward pass deets...")
     n.network_fwd_debug()
+    load_print("Starting backprop...")
+    n.backprop(y)
+    load_print("Backprop finished. Printing backprop deets...")
+    n.network_backprop_debug()
 
 
 if __name__ == "__main__":
@@ -439,4 +470,4 @@ if __name__ == "__main__":
     # show_analytical_grads_for_network_v4_with_softmax()
     # simulate_symmetry_problem()
     # network_v4_forward_test()
-    network_v4_forward_real_mnist_sample_test()
+    network_v4_epoch_real_mnist_sample_test()
